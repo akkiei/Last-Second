@@ -8,7 +8,7 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 | 2 · Timing and scoring | Complete | Pure Kotlin engine passes threshold, combo, curve, delayed touch and seeded picker tests |
 | 3 · Plain prototype | Playable · human review pending | First finger down stops a real timer. Three people try repeated rounds |
 | 4 · Full run | Implemented | Three lives, results, restart, personal records and saved best survive relaunch |
-| 5 · Tricks | Implemented | Blackout, Speed shift and Fakeout with introductions and difficulty rules |
+| 5 · Tricks | Implemented | 30 challenges in six families, first-time instructions and 10 boss combinations |
 | 6 · Feedback | Implemented · hardware check pending | Short effects, vibrations, independent persistent switches and muted play |
 | 7 · Art and motion | Implemented · visual review pending | Final mascot, floor, typography, effects and reduced motion reviewed |
 | 8 · Tuning | In progress | Five playtesters, physical phones at different refresh rates, interruption and performance checks |
@@ -69,3 +69,18 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 ## Planned monetization
 
 [ADS-01 and ADS-02](BACKLOG.md) cover the optional rewarded continue and a possible one-time purchase. No ad SDK is integrated.
+
+## Gameplay expansion · 0.10.0
+
+| Milestone | Status |
+| --- | --- |
+| 9A · Interactive introductions | Implemented with looping demonstrations, explicit acknowledgement and adaptive reminders |
+| 9B · Selection | Implemented with persisted recent play, opening variety and shuffled choices |
+| 10–15 · Six families | 30 standalone challenges implemented, five in each family |
+| 16 · Collection | Preview, practice, per-challenge bests, discovery and 90 stars implemented |
+| 17 · Bosses | Ten double-point combinations and eligible boss practice implemented |
+| 18 · Validation | Automated checks passed. Human difficulty and replayability review pending |
+
+[Challenge guide](CHALLENGES.md) · [Validation details](TESTING.md) · [Ads backlog](BACKLOG.md)
+
+The build retains high scores, settings and history on upgrade. Collection progress starts fresh. All 30 standalone challenges can be practiced immediately. Progress requires playing a real run. No ad SDK was added and the release bundle remains unsigned.

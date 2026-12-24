@@ -35,3 +35,7 @@ The report deduplicates overlapping exports by random run ID and round. It separ
 - Remaining time is signed timer microseconds. Positive means early. Negative means late. Delivery delay measures elapsed time between the Android event timestamp and processing. It does not measure hardware input latency. Restarts include interrupted running rounds. EXIT means End run before an outcome. A killed process can leave an unfinished run with no exit row.
 - The device retains the latest 10,000 rows across slots in private SQLite storage under noBackupFilesDir. Writes run off the UI thread. No names, device identifiers, touch coordinates, recordings or analytics service. Slots are visible to anyone using the app. Exported files contain behavioral data and should stay private.
 - **Clear tester** removes that slot's stored rows after confirmation. It leaves exported files and high scores intact. Delete exported copies separately. Do not commit tester data.
+
+## Challenge expansion
+
+Version 0.10.0 uses the standalone challenge name or a BOSS_ identifier in the challenge column. Practice and demonstrations do not produce completed attempts. Exiting a scored run during its introduction can produce an EXIT entry. For target challenges the remaining time is relative to the finish target. The existing timing columns do not capture every curve segment or visual parameter and cannot reconstruct a full replay.

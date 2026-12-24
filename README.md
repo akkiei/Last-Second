@@ -1,12 +1,14 @@
 # Last Second
 
-Offline Android timing game, build 0.9.0. Tap Play and stop each countdown as close to zero as possible. Exact zero earns a Perfect. A late tap or timeout costs a life. Back opens pause and settings. Resume restarts an interrupted countdown. Best score, closest stop and preferences stay on the device.
+Offline Android timing game, build 0.10.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
 
-| Home | Countdown | Blackout |
+Open **Challenges** to preview all 30 variations and practice immediately. A scored run unlocks stars and boss combinations. [Read the challenge guide](docs/CHALLENGES.md).
+
+| Home | Collection | First encounter |
 | --- | --- | --- |
-| ![Home](docs/play/main.png) | ![Running](docs/play/live.png) | ![Hidden timer](docs/play/blackout.png) |
-| Speed shift | Fakeout | Late tap |
-| ![Shift](docs/play/shift.png) | ![Decoys](docs/play/fakeout.png) | ![Late](docs/play/tinyresult.png) |
+| ![Home](docs/expansion/xpHome.png) | ![Collection](docs/expansion/xpCollection.png) | ![Blackout demo](docs/expansion/heldintro.png) |
+| Sweet Spot | Hourglass | Round 10 boss |
+| ![Target](docs/expansion/sweet-spot.png) | ![Sand timer](docs/expansion/hourrun.png) | ![Chaos](docs/expansion/chaos.png) |
 
 ## Playtest history
 

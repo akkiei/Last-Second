@@ -88,6 +88,7 @@ class EngineTest {
         val game = GameEngine(0)
         repeat(3) { index ->
             val start = index * 10000L + 800
+            game.acknowledge(start - 800)
             game.frame(start)
             game.frame(start + 5299)
             assertEquals(Phase.RUNNING, game.phase)
@@ -125,21 +126,22 @@ class EngineTest {
         val replay = RoundPicker(Random(42))
         var previous: Round? = null
         var plain = 0
-        val intro = listOf(Trick.PLAIN, Trick.PLAIN, Trick.PLAIN, Trick.BLACKOUT,
+        val intro = listOf(Trick.PLAIN, Trick.PLAIN, Trick.BLACKOUT,
             Trick.SPEED_SHIFT, Trick.FAKEOUT)
         for (n in 1..10000) {
             val r = picker.next(previous)
             assertEquals(replay.next(previous), r)
             assertEquals(n, r.number)
-            if (n <= 6) {
+            if (n <= 5) {
                 assertEquals(intro[n - 1], r.trick)
                 assertEquals(5000L, r.curve.startMs)
             } else {
-                assertNotEquals(previous?.trick, r.trick)
+                if (r.boss == null) assertNotEquals(previous?.trick, r.trick)
                 assertTrue(r.curve.startMs in 3000L..5000L)
                 if (r.trick == Trick.PLAIN) plain++
             }
-            assertEquals(n >= 13, r.hard)
+            if (r.hard) assertTrue(n >= 13 && r.trick != Trick.PLAIN)
+            if (n > 350 && r.trick != Trick.PLAIN) assertTrue(r.hard)
             if (r.trick == Trick.SPEED_SHIFT) {
                 assertTrue(r.curve.startMs - r.curve.stretches.single().durationMs >= 1500)
                 val speeds = if (r.hard) listOf(Speed.HARD_FAST, Speed.HARD_SLOW)
@@ -150,6 +152,6 @@ class EngineTest {
             assertTrue(r.curve.remainingUs(r.curve.zeroAtMs - 1) > 0)
             previous = r
         }
-        assertTrue(plain in 1250..1600)
+        assertTrue(plain in 1200..1400)
     }
 }

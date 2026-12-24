@@ -67,6 +67,13 @@ class PlayFlowTest {
         SystemClock.sleep(1400)
         assertEquals(missed, game.play.value)
         scenario.onActivity { game.next() }
+        val next = checkNotNull(game.play.value)
+        assertEquals(2, next.round.number)
+        if (next.round.introduction) {
+            SystemClock.sleep(1700)
+            assertEquals(Phase.INTRO, game.play.value?.phase)
+            scenario.onActivity { game.acknowledge() }
+        }
         assertEquals(2, game.awaitPhase(Phase.RUNNING).round.number)
     }
 }

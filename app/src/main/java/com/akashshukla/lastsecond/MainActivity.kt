@@ -50,6 +50,10 @@ private fun LastSecond(model: PlayModel) {
     val state by model.play.collectAsState()
     val settings by model.settings.collectAsState()
     val p = state
+    val collection by model.progress.collectAsState()
+    val loaded by model.loaded.collectAsState()
+    val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    var library by rememberSaveable { mutableStateOf(false) }
     var stats by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf(false) }
     var active by remember { mutableStateOf(false) }
@@ -61,15 +65,20 @@ private fun LastSecond(model: PlayModel) {
         active = true
         onPauseOrDispose { active = false }
     }
+    if (!loaded) return
+    if (library && p == null) {
+        Library(collection,settings,grid,model::practice) { library = false }
+        return
+    }
     if (stats && p == null) {
         BackHandler { stats = false }
         PlaytestStats(model, settings) { stats = false }
         return
     }
     BackHandler(p != null) {
-        if (p?.phase == Phase.GAME_OVER) model.home() else menu = true
+        if (p?.phase == Phase.GAME_OVER || p?.round?.practice == true) model.home() else menu = true
     }
-    val running = p != null && p.phase != Phase.GAME_OVER && !menu && active
+    val running = p != null && p.phase != Phase.GAME_OVER && p.phase != Phase.INTRO && !menu && active
     LaunchedEffect(running, p?.phase, p?.round) {
         if (!running) return@LaunchedEffect
         when (p.phase) {
@@ -77,7 +86,7 @@ private fun LastSecond(model: PlayModel) {
             Phase.RESULT -> {
                 checkNotNull(p.result)
                 if (model.consumeFeedback(p.result)) effects.result(p.result, p.run.combo, model.settings.value)
-                if (p.result.rating == Rating.LATE && p.run.lives > 0) return@LaunchedEffect
+                if (p.round.practice || (p.result.rating == Rating.LATE && p.run.lives > 0)) return@LaunchedEffect
             }
             else -> Unit
         }
@@ -89,12 +98,7 @@ private fun LastSecond(model: PlayModel) {
     }
 
     val background = when (p?.phase) {
-        Phase.READY, Phase.RUNNING -> when (p.round.trick) {
-            Trick.PLAIN -> yellow
-            Trick.BLACKOUT -> ink
-            Trick.SPEED_SHIFT -> blue
-            Trick.FAKEOUT -> pink
-        }
+        Phase.INTRO, Phase.READY, Phase.RUNNING -> p.round.backdrop
         Phase.RESULT -> when (p.result?.rating) {
             Rating.PERFECT -> mint
             Rating.LATE -> red
@@ -111,7 +115,7 @@ private fun LastSecond(model: PlayModel) {
         }
     }
     val tap = if (running && (p.phase == Phase.RUNNING ||
-            p.phase == Phase.RESULT && p.result?.rating != Rating.LATE)) {
+            p.phase == Phase.RESULT && !p.round.practice && p.result?.rating != Rating.LATE)) {
         Modifier.semantics {
             onClick(if (p.phase == Phase.RUNNING) "Stop timer" else "Continue") {
                 model.down(android.os.SystemClock.uptimeMillis())
@@ -133,9 +137,9 @@ private fun LastSecond(model: PlayModel) {
             if (p?.phase == Phase.RESULT && p.result?.rating == Rating.PERFECT)
                 Rays(p.run.combo)
             when (p?.phase) {
-                null -> Home(settings, model::start, { menu = true }, { stats = true })
-                Phase.READY, Phase.RUNNING -> Countdown(p, model, settings)
-                Phase.RESULT -> Outcome(p, settings, model::next)
+                null -> Home(settings, model::start, { menu = true }, { stats = true }, collection) { library = true }
+                Phase.INTRO, Phase.READY, Phase.RUNNING -> Countdown(p, model, settings)
+                Phase.RESULT -> Outcome(p, settings, model::next, model::home)
                 Phase.GAME_OVER -> Summary(p, model::start, model::home)
             }
         }
@@ -197,13 +201,16 @@ fun precision(us: Long?) = when {
 }
 
 @Composable
-private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, stats: () -> Unit) = Poster {
+private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, stats: () -> Unit, collection: CollectionState, library: () -> Unit) = Poster {
     Box {
         Label("LAST\nSECOND", 92, Modifier.offset(y = 5.dp).rotate(-6f).clearAndSetSemantics {}, true, Color(0xffff8c13))
         Label("LAST\nSECOND", 92, Modifier.rotate(-6f), true)
     }
-    Clock(false, Modifier.size((222 * LocalScale.current).dp))
+    Clock(false, Modifier.size((190 * LocalScale.current).dp))
     Action("PLAY", start)
+    OutlinedButton(library, Modifier.fillMaxWidth(.78f), border = BorderStroke(2.dp,ink)) {
+        Label("CHALLENGES   ${collection.discovered}/30    ★ ${collection.stars}",20,color=ink)
+    }
     Label("BEST  ${settings.best}     •     CLOSEST  ${precision(settings.closest)}", 21)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(stats) {
@@ -220,6 +227,12 @@ private fun Summary(p: Play, start: () -> Unit, home: () -> Unit) = Poster {
     if (p.record) Label("★ NEW BEST ★", 27)
     Label("ROUNDS   ${p.round.number}     •     PERFECTS   ${p.perfects}", 22)
     Label("CLOSEST   ${precision(p.closest)}     •     COMBO   ×${p.combo}", 21)
+    if (p.discoveries.isNotEmpty()) {
+        Label("NEW CHALLENGES", 17)
+        Text(p.discoveries.joinToString("  •  ") { it.title }, Modifier.fillMaxWidth(.86f),
+            fontFamily=barlow,textAlign=TextAlign.Center,fontSize=(17*LocalScale.current).sp)
+    }
+    Label("MASTERY    ★  ${p.stars}/90", 20)
     Action("PLAY AGAIN", start)
     TextButton(home) { Label("HOME", 21, color = ink) }
 }

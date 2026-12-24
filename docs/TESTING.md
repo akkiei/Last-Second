@@ -1,4 +1,4 @@
-# Playtest plan for 0.9.0
+# Playtest plan for 0.10.0
 
 Use the playtest APK for local gameplay checks. Build commands are in the README. The game saves records and settings locally. Use a separate [local tester slot](TELEMETRY.md) per participant. No analytics SDK is included.
 
@@ -57,3 +57,12 @@ The script installs the playtest APK, restarts the app and samples four seconds 
 | Host GPU, trial 3 | 2 / 241 | 17 ms |
 
 Host GPU trials used the Android emulator with `-gpu host` on Apple M3 Pro. Rendering mode materially changed these results. Physical input and display delay remain unmeasured. See the [late indicator capture](play/grace.png).
+
+## 0.10.0 expansion checks
+
+- 24 JVM tests passed. Coverage includes all 30 challenges and 10 bosses at standard and hard strength, monotonic timing and finish boundaries, scoring, reminders, mastery, collection persistence, seeded selection and repeat avoidance.
+- Four Android tests passed on a Pixel 9 API 37 emulator. The rendering test opens 40 practice configurations, waits for the running phase, delivers a stop and checks that records are unchanged. Other tests cover delayed input, lifecycle interruption, timeout and tester data. An initial timeout in the old round 2 test was corrected by accounting for first-encounter cards. The test checks that a displayed card stays up until acknowledged.
+- The offline CSV report test passed. Debug, playtest and unsigned release bundle builds succeeded. Lint reported 0 errors and 10 warnings. APK signature and bundle integrity were checked.
+- Manual emulator checks covered the looping Blackout card, short reminders, progress after restart, practice return position, Fuse, Hourglass, target and motion rounds, and a live Chaos boss at round 10. Scripted taps intentionally stopped early to move through the run. These are functional checks only.
+- Three four-second first-round samples on a host GPU emulator reported 1/243, 0/243 and 0/242 janky frames. These are classic countdown samples. They do not measure challenge-specific performance on a phone.
+- Installed over 0.9.0 on a physical Android 17 phone. Verified cold launch, Home, the collection entry, retained records and the logging indicator. Remaining tests include physical play across all families, sound and haptic feel, reduced motion, lower-end hardware and five-player balance review.

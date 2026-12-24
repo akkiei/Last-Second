@@ -12,9 +12,12 @@ data class Stretch(val durationMs: Long, val speed: Speed) {
 data class TimeCurve(
     val startMs: Long,
     val stretches: List<Stretch> = emptyList(),
-    val finalSpeed: Speed = Speed.NORMAL
+    val finalSpeed: Speed = Speed.NORMAL,
+    val rampPercent: Int = 0
 ) {
     init {
+        require(rampPercent in -80..80)
+        require(rampPercent == 0 || (stretches.isEmpty() && finalSpeed == Speed.NORMAL))
         require(startMs > 0 && finalSpeed != Speed.FROZEN)
     }
 
@@ -32,6 +35,11 @@ data class TimeCurve(
 
     fun remainingUs(elapsedMs: Long): Long {
         var elapsed = elapsedMs.coerceAtLeast(0)
+        // Quadratic progress with linear velocity. Extend at terminal speed for late taps.
+        if (rampPercent != 0) {
+            val base = (startMs - elapsed) * 1000
+            return base + base * rampPercent * minOf(elapsed, startMs) / (100 * startMs)
+        }
         var remaining = startMs * 1000
         for (part in stretches) {
             if (elapsed < part.durationMs) return remaining - elapsed * part.speed.usPerMs

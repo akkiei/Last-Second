@@ -34,7 +34,8 @@ data class Settings(val best: Int = 0, val closest: Long? = null, val audio: Boo
                     val logging: Boolean = false, val player: Int = 1)
 
 data class Play(val round: Round, val phase: Phase, val run: Run, val result: Result?,
-                val perfects: Int, val combo: Int, val closest: Long?, val record: Boolean)
+                val perfects: Int, val combo: Int, val closest: Long?, val record: Boolean,
+                val discoveries: List<Trick> = emptyList(), val stars: Int = 0)
 
 class PlayModel(app: Application) : AndroidViewModel(app) {
     private val store = app.store
@@ -101,12 +102,51 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val collection = MutableStateFlow(CollectionState())
+    val progress = collection.asStateFlow()
+    private var deck = RoundPicker()
+    private val discoveries = mutableListOf<Trick>()
+    val loaded = MutableStateFlow(false)
+
+    init {
+        viewModelScope.launch {
+            collection.value = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+                .first().progress()
+            loaded.value = true
+        }
+    }
+
+    private fun complete(game: GameEngine) {
+        if (game.round.practice) return
+        record(game)
+        val t = game.round.trick
+        val records = collection.value.records.toMutableMap()
+        if (game.round.boss == null && t != Trick.PLAIN) {
+            if (t !in records) discoveries += t
+            records[t] = (records[t] ?: Mastery()).after(game.round, checkNotNull(game.result))
+        }
+        val snapshot = deck.progress(records)
+        collection.value = snapshot
+        save { it.writeProgress(snapshot) }
+    }
+
+    fun practice(r: Round) {
+        recorder = null
+        discoveries.clear()
+        engine = GameEngine(uptimeMillis()) { r.copy(introduction = false, practice = true) }
+        update {}
+    }
+
+    fun acknowledge() = update { acknowledge(uptimeMillis()) }
+
     private var engine: GameEngine? = null
     private var baseline = 0
     private val screen = MutableStateFlow<Play?>(null)
     val play = screen.asStateFlow()
     private val timer = mutableLongStateOf(0L)
     val time: LongState = timer
+    private val elapsed = mutableLongStateOf(0L)
+    val elapsedMs: LongState = elapsed
 
     private var lastPlayed: Result? = null
 
@@ -119,7 +159,9 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
     fun start() {
         recorder = settings.value.let { if (it.logging) Recorder(it.player) else null }
         baseline = settings.value.best
-        engine = GameEngine(uptimeMillis())
+        discoveries.clear()
+        deck = RoundPicker(initial = progress.value, today = java.time.LocalDate.now().toEpochDay())
+        engine = GameEngine(uptimeMillis(), deck::next)
         update {}
     }
 
@@ -139,7 +181,10 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         val phase = game.phase
         game.frame(now)
         if (phase != game.phase) update {}
-        if (game.phase == Phase.RUNNING) timer.longValue = game.remainingUs(now)
+        if (game.phase == Phase.RUNNING) {
+            timer.longValue = game.remainingUs(now)
+            elapsed.longValue = game.elapsedMs(now)
+        }
     }
 
     fun down(t: Long) = update { tap(t, uptimeMillis()) }
@@ -151,9 +196,9 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         val old = screen.value?.result
         game.action()
         with(game) {
-            if (phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
-            if (old == null && result != null) record(game)
-            if (old == null && result != null && (run.score > settings.value.best ||
+            if (phase == Phase.INTRO || phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
+            if (old == null && result != null) complete(game)
+            if (!round.practice && old == null && result != null && (run.score > settings.value.best ||
                     (closestUs ?: Long.MAX_VALUE) < (settings.value.closest ?: Long.MAX_VALUE))) {
                 val score = run.score
                 val precision = closestUs
@@ -162,7 +207,8 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
                     precision?.let { p[close] = minOf(it, p[close] ?: it) }
                 }
             }
-            screen.value = Play(round, phase, run, result, perfects, bestCombo, closestUs, run.score > baseline)
+            screen.value = Play(round, phase, run, result, perfects, bestCombo, closestUs, !round.practice && run.score > baseline,
+                discoveries.toList(), progress.value.stars)
         }
     }
 }

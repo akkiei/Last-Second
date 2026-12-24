@@ -31,13 +31,14 @@ class Feedback(context: Context) {
             Trick.BLACKOUT -> play(pop, .72f)
             Trick.SPEED_SHIFT -> play(shift, 1.5f)
             Trick.FAKEOUT -> play(pop, 1.6f)
+            else -> play(pop, .82f + trick.family.ordinal * .13f)
         }
     }
 
     fun tick(r: Round, us: Long, s: Settings) {
         val previous = last
         last = us
-        if (!s.audio || us <= 0 || r.hidden(us)) return
+        if (!s.audio || us <= 0 || r.trick.family == Family.VISIBILITY || r.has(Trick.BLINK) || r.has(Trick.MISSING_DIGITS)) return
         if (previous == Long.MAX_VALUE) return
         val step = if (us <= 2_000_000) 500_000 else 1_000_000
         when {

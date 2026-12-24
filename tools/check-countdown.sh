@@ -11,7 +11,7 @@ for trial in 1 2 3; do
     device shell am start -W -S -n "$package/.MainActivity" >/dev/null
     sleep 1
     device shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F "$package/.MainActivity" >/dev/null
-    device shell input tap 540 1790
+    device shell input tap 540 1630
     sleep 1.2
     device shell dumpsys gfxinfo "$package" reset >/dev/null
     sleep 4

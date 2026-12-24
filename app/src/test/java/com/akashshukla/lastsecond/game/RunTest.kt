@@ -42,7 +42,7 @@ class RunTest {
         var round = picker.next()
         var checked = 0
         repeat(1000) {
-            if (round.trick == Trick.FAKEOUT) {
+            if (round.multi) {
                 assertNotEquals(last, round.realSlot)
                 assertTrue(round.realSlot in 0..round.decoys)
                 assertEquals(if (round.hard) 4 else 2, round.decoys)
@@ -54,7 +54,7 @@ class RunTest {
             }
             round = picker.next(round)
         }
-        assertTrue(checked > 100)
+        assertTrue(checked > 50)
     }
 
     @Test fun sameEventTimeScoresEquallyAtDifferentRefreshRates() {

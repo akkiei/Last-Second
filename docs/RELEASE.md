@@ -16,7 +16,7 @@ Tap before zero. Survive three lives, trick timers and your own nerves.
 
 How close can you get to zero? Tap anywhere to stop the countdown. Wait too long and you lose a life. Stop within the last 40 milliseconds to earn a Perfect, then chain Perfects for up to four times the points.
 
-Count in your head when the digits disappear. Adjust when the timer changes speed. Follow the solid ring when decoys appear. Chase your best score and closest stop offline.
+Discover 30 timing challenges. Count in the dark, follow a spark or stop a falling clock before impact. Practice any challenge, earn up to 90 stars and take on double-point boss rounds. Play offline.
 
 ## Release checks
 
