@@ -65,3 +65,7 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 - Added five tester slots, review by challenge or round, local logging controls, per-tester export and deletion, and an offline report comparing first attempts with later attempts. [Instructions and data dictionary](TELEMETRY.md).
 - 17 JVM tests, 3 Android instrumented tests and 1 offline analysis test passed. Lint returned 0 errors and 10 warnings. Verified that an early tap and a timeout survived restart, the system Save picker exported both rows, and a repeated import counted each once. Disabled logging stayed off across restart.
 - Updated the connected phone from 0.8.0 in place and verified package version 0.9.0. The phone was left idle. No previous rounds were imported. Current rules and the original three tricks remain unchanged.
+
+## Planned monetization
+
+[ADS-01 and ADS-02](BACKLOG.md) cover the optional rewarded continue and a possible one-time purchase. No ad SDK is integrated.
