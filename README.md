@@ -1,12 +1,16 @@
 # Last Second
 
-Offline Android timing game, build 0.8.0. Tap Play and stop each countdown as close to zero as possible. Exact zero earns a Perfect. A late tap or timeout costs a life. Back opens pause and settings. Resume restarts an interrupted countdown. Best score, closest stop and preferences stay on the device.
+Offline Android timing game, build 0.9.0. Tap Play and stop each countdown as close to zero as possible. Exact zero earns a Perfect. A late tap or timeout costs a life. Back opens pause and settings. Resume restarts an interrupted countdown. Best score, closest stop and preferences stay on the device.
 
 | Home | Countdown | Blackout |
 | --- | --- | --- |
 | ![Home](docs/play/main.png) | ![Running](docs/play/live.png) | ![Hidden timer](docs/play/blackout.png) |
 | Speed shift | Fakeout | Late tap |
 | ![Shift](docs/play/shift.png) | ![Decoys](docs/play/fakeout.png) | ![Late](docs/play/tinyresult.png) |
+
+## Playtest history
+
+Home → Stats shows difficulty by challenge and round. The playtest build records locally by default. Change tester slots, disable recording or export a CSV in Stats. See [telemetry and offline reports](docs/TELEMETRY.md).
 
 ## Build and test
 

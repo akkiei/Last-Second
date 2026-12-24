@@ -50,6 +50,7 @@ private fun LastSecond(model: PlayModel) {
     val state by model.play.collectAsState()
     val settings by model.settings.collectAsState()
     val p = state
+    var stats by rememberSaveable { mutableStateOf(false) }
     var menu by rememberSaveable { mutableStateOf(false) }
     var active by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -59,6 +60,11 @@ private fun LastSecond(model: PlayModel) {
         model.resume()
         active = true
         onPauseOrDispose { active = false }
+    }
+    if (stats && p == null) {
+        BackHandler { stats = false }
+        PlaytestStats(model, settings) { stats = false }
+        return
     }
     BackHandler(p != null) {
         if (p?.phase == Phase.GAME_OVER) model.home() else menu = true
@@ -127,7 +133,7 @@ private fun LastSecond(model: PlayModel) {
             if (p?.phase == Phase.RESULT && p.result?.rating == Rating.PERFECT)
                 Rays(p.run.combo)
             when (p?.phase) {
-                null -> Home(settings, model::start) { menu = true }
+                null -> Home(settings, model::start, { menu = true }, { stats = true })
                 Phase.READY, Phase.RUNNING -> Countdown(p, model, settings)
                 Phase.RESULT -> Outcome(p, settings, model::next)
                 Phase.GAME_OVER -> Summary(p, model::start, model::home)
@@ -191,7 +197,7 @@ fun precision(us: Long?) = when {
 }
 
 @Composable
-private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit) = Poster {
+private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, stats: () -> Unit) = Poster {
     Box {
         Label("LAST\nSECOND", 92, Modifier.offset(y = 5.dp).rotate(-6f).clearAndSetSemantics {}, true, Color(0xffff8c13))
         Label("LAST\nSECOND", 92, Modifier.rotate(-6f), true)
@@ -199,7 +205,12 @@ private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit) = P
     Clock(false, Modifier.size((222 * LocalScale.current).dp))
     Action("PLAY", start)
     Label("BEST  ${settings.best}     •     CLOSEST  ${precision(settings.closest)}", 21)
-    TextButton(options) { Label("SETTINGS", 19, color = ink) }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(stats) {
+            Label(if (settings.logging) "STATS • LOGGING P${settings.player}" else "STATS • OFF", 17, color = ink)
+        }
+        TextButton(options) { Label("SETTINGS", 17, color = ink) }
+    }
 }
 
 @Composable

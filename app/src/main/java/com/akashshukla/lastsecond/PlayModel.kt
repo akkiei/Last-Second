@@ -1,6 +1,10 @@
 package com.akashshukla.lastsecond
 
 import android.app.Application
+import android.net.Uri
+import com.akashshukla.lastsecond.telemetry.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.mutableLongStateOf
 import android.content.Context
@@ -22,8 +26,12 @@ private val sound = booleanPreferencesKey("sound")
 private val vibrate = booleanPreferencesKey("vibrate")
 private val reduce = booleanPreferencesKey("reduce")
 
+private val recording = booleanPreferencesKey("record_playtests")
+private val slot = intPreferencesKey("tester_slot")
+
 data class Settings(val best: Int = 0, val closest: Long? = null, val audio: Boolean = true,
-                    val haptic: Boolean = true, val reduced: Boolean = false)
+                    val haptic: Boolean = true, val reduced: Boolean = false,
+                    val logging: Boolean = false, val player: Int = 1)
 
 data class Play(val round: Round, val phase: Phase, val run: Run, val result: Result?,
                 val perfects: Int, val combo: Int, val closest: Long?, val record: Boolean)
@@ -31,13 +39,59 @@ data class Play(val round: Round, val phase: Phase, val run: Run, val result: Re
 class PlayModel(app: Application) : AndroidViewModel(app) {
     private val store = app.store
     val settings = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-        .map { Settings(it[high] ?: 0, it[close], it[sound] ?: true, it[vibrate] ?: true, it[reduce] ?: false) }
+        .map { Settings(it[high] ?: 0, it[close], it[sound] ?: true, it[vibrate] ?: true, it[reduce] ?: false,
+            it[recording] ?: (BuildConfig.BUILD_TYPE == "playtest"), it[slot] ?: 1) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
 
     fun preferences(s: Settings) = save {
         it[sound] = s.audio
         it[vibrate] = s.haptic
         it[reduce] = s.reduced
+    }
+
+    private val history = History(app.noBackupFilesDir.resolve("attempts.db"))
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val historyIO = Dispatchers.IO.limitedParallelism(1)
+    private val records = MutableStateFlow<List<Observation>>(emptyList())
+    val observations = records.asStateFlow()
+    val notice = MutableStateFlow<String?>(null)
+    private var recorder: Recorder? = null
+
+    private fun onHistory(action: () -> Unit) {
+        viewModelScope.launch(historyIO) {
+            try { action() }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { notice.value = "Could not access playtest data." }
+        }
+    }
+
+    fun logging(enabled: Boolean) = save { it[recording] = enabled }
+    fun selectPlayer(player: Int) {
+        require(player in 1..5)
+        records.value = emptyList()
+        save { it[slot] = player }
+    }
+
+    fun loadHistory(player: Int) = onHistory {
+        val rows = history.read(player)
+        if (player == settings.value.player) records.value = rows
+    }
+
+    fun clearHistory(player: Int) = onHistory {
+        history.clear(player)
+        if (player == settings.value.player) records.value = emptyList()
+        notice.value = "Tester $player history cleared."
+    }
+
+    fun exportHistory(player: Int, uri: Uri) = onHistory {
+        val resolver = getApplication<Application>().contentResolver
+        checkNotNull(resolver.openOutputStream(uri, "wt")).bufferedWriter().use { history.export(player, it) }
+        notice.value = "Saved tester $player CSV."
+    }
+
+    private fun record(game: GameEngine) {
+        val row = recorder?.snapshot(game, settings.value) ?: return
+        onHistory { history.record(row) }
     }
 
     private fun save(change: (MutablePreferences) -> Unit) {
@@ -63,17 +117,23 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun start() {
+        recorder = settings.value.let { if (it.logging) Recorder(it.player) else null }
         baseline = settings.value.best
         engine = GameEngine(uptimeMillis())
         update {}
     }
 
     fun home() {
+        engine?.let { if (it.result == null) record(it) }
+        recorder = null
         engine = null
         screen.value = null
     }
 
-    fun resume() = update { resume(uptimeMillis()) }
+    fun resume() = update {
+        if (phase == Phase.RUNNING) recorder?.restart()
+        resume(uptimeMillis())
+    }
     fun frame(now: Long) {
         val game = engine ?: return
         val phase = game.phase
@@ -87,10 +147,12 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
 
     private inline fun update(action: GameEngine.() -> Unit) {
         val game = engine ?: return
-        val old = game.result
+        // frame() can finish a timeout before calling update. Compare with the last published state.
+        val old = screen.value?.result
         game.action()
         with(game) {
             if (phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
+            if (old == null && result != null) record(game)
             if (old == null && result != null && (run.score > settings.value.best ||
                     (closestUs ?: Long.MAX_VALUE) < (settings.value.closest ?: Long.MAX_VALUE))) {
                 val score = run.score

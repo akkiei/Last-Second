@@ -1,6 +1,6 @@
-# Playtest plan for 0.8.0
+# Playtest plan for 0.9.0
 
-Use the playtest APK for local gameplay checks. Build commands are in the README. The game saves records and settings locally. No analytics SDK is included.
+Use the playtest APK for local gameplay checks. Build commands are in the README. The game saves records and settings locally. Use a separate [local tester slot](TELEMETRY.md) per participant. No analytics SDK is included.
 
 ## Emulator checks completed in 0.7.0
 

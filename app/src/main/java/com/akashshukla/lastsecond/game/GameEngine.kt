@@ -25,6 +25,11 @@ class GameEngine(
     var closestUs: Long? = null
         private set
 
+    var tapElapsedMs: Long? = null
+        private set
+    var deliveryDelayMs: Long? = null
+        private set
+
     private var phaseStart = readyAtMs
 
     fun remainingUs(nowMs: Long): Long {
@@ -48,6 +53,10 @@ class GameEngine(
         when (phase) {
             Phase.RUNNING -> {
                 val inWindow = downMs - phaseStart < round.curve.zeroAtMs + 300
+                if (inWindow) {
+                    tapElapsedMs = downMs - phaseStart
+                    deliveryDelayMs = deliveredMs - downMs
+                }
                 finish(if (inWindow) remainingUs(downMs) else null, deliveredMs)
             }
             Phase.RESULT -> if (!needsNextButton() && downMs - phaseStart >= 400) advance(deliveredMs)
@@ -80,6 +89,8 @@ class GameEngine(
         if (run.lives == 0) return enter(Phase.GAME_OVER, nowMs)
         round = pick(round)
         result = null
+        tapElapsedMs = null
+        deliveryDelayMs = null
         enter(Phase.READY, nowMs)
     }
 

@@ -59,3 +59,9 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 
 - Installed and launched the playtest APK on Android 17. Observed trick progression, scoring, loss of the last life and the return to Home. See [device measurements](TESTING.md#first-physical-device-session--080).
 - Remaining validation includes a lower-end device, sustained high-refresh gameplay, physical feedback and five-person playtesting. No balance changes made.
+
+## Local playtest telemetry · 0.9.0
+
+- Added five tester slots, review by challenge or round, local logging controls, per-tester export and deletion, and an offline report comparing first attempts with later attempts. [Instructions and data dictionary](TELEMETRY.md).
+- 17 JVM tests, 3 Android instrumented tests and 1 offline analysis test passed. Lint returned 0 errors and 10 warnings. Verified that an early tap and a timeout survived restart, the system Save picker exported both rows, and a repeated import counted each once. Disabled logging stayed off across restart.
+- Updated the connected phone from 0.8.0 in place and verified package version 0.9.0. The phone was left idle. No previous rounds were imported. Current rules and the original three tricks remain unchanged.

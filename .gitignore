@@ -9,3 +9,7 @@ local.properties
 *.keystore
 keystore.properties
 .sound/
+# Local playtest data and reports
+playtest-data/
+last-second-p*.csv
+__pycache__/
