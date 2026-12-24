@@ -1,0 +1,49 @@
+# Last Second development tracker
+
+Updated 24 December 2026. Continue development without routine approval stops. Flag material decisions and release risks.
+
+| Phase | Status | Exit criteria |
+| --- | --- | --- |
+| 1 · Foundation and UI samples | Approved | Installable debug APK, portrait startup, tests and three reviewable samples |
+| 2 · Timing and scoring | Complete | Pure Kotlin engine passes threshold, combo, curve, delayed touch and seeded picker tests |
+| 3 · Plain prototype | Playable · human review pending | First finger down stops a real timer. Three people try repeated rounds |
+| 4 · Full run | Implemented | Three lives, results, restart, personal records and saved best survive relaunch |
+| 5 · Tricks | Implemented | Blackout, Speed shift and Fakeout with introductions and difficulty rules |
+| 6 · Feedback | Implemented · hardware check pending | Short effects, vibrations, independent persistent switches and muted play |
+| 7 · Art and motion | Implemented · visual review pending | Final mascot, floor, typography, effects and reduced motion reviewed |
+| 8 · Tuning | In progress | Five playtesters, physical phones at different refresh rates, interruption and performance checks |
+| 9 · Release | Preparation only | Review current store requirements, signing, licensed assets and bundle. Separate approval before publishing |
+
+## Decisions
+
+- Offline portrait Android app with Kotlin, Compose and minimum API 26. No ads or analytics in the prototype.
+- Start with a 40 ms Perfect window. Judge touch timestamps independently of frame delivery.
+- Include closest stop, first-time cues and close miss feedback. Leave early strikes off until playtests show a need.
+- Aim for runs of 60–90 seconds. Revisit difficulty after measuring real play.
+- The sample art explores the written brief. The original linked mockups remain unverified.
+
+## Phase 1 verification
+
+- Created Git repository, Gradle wrapper and native Compose application. Provisional ID `com.akashshukla.lastsecond`, target and compile API 36.
+- Debug build, one JVM navigation test and lint completed. Lint reported zero errors and seven warnings covering dependency and SDK updates, fixed orientation and two skipped lifecycle checks due to an incompatible library lint registry.
+- Installed and cold-launched on a Pixel 9 API 37 emulator. Inspected [Home](design/home.png), [Countdown](design/countdown.png) and [Perfect](design/perfect.png). Corrected the clock rotation pivot and checked fresh captures.
+- [Artwork and font sources](ASSETS.md). Build and launch instructions are in the [README](../README.md).
+- No physical phone testing. All displayed scores and times are samples. Phase 2 will implement timing and scoring. The first playable round is planned for phase 3.
+
+## Phase 2 verification
+
+- Phase 1 visual direction approved. The installed preview remains separate from [the engine](../app/src/main/java/com/akashshukla/lastsecond/game).
+- Kotlin timing curves use integer microseconds internally and uptime milliseconds for frame and touch inputs. A tap at zero wins. The real-time window closes at 300 ms after zero. A missing tap is distinct from a late one.
+- Implemented six ratings, truncated display, combo cap/reset, three lives, ready/result delays, explicit continuation after a lost life, game over and same-round restart after interruption.
+- The picker uses 10 ms start increments. Speed changes occur at least one second into the round with at least 1.50 remaining. After round 6, a 1/6 chance of a plain round after a trick and no consecutive plain rounds yield about one plain round in seven.
+- Debug APK assembled. All nine JVM tests passed, including [eight engine tests](../app/src/test/java/com/akashshukla/lastsecond/game/EngineTest.kt) with a 10,000-round seeded simulation. Run the Gradle checks in the README to reproduce.
+- Phase 3 will connect frame and finger-down timestamps to the plain-round prototype. Device input latency, UI lifecycle integration and perceived fairness still need live testing.
+
+## Playable build 0.7.0
+
+- Phases 3–4 connect the engine to finger-down uptime and frame timestamps. The preview navigation was removed. Implemented full runs, pause, replay, close misses, best score, closest stop and summary statistics.
+- Phase 5 adds Blackout, Speed shift and Fakeout. Decoys stop independently. The real position changes between Fakeout rounds. Round 13 increases difficulty.
+- Phases 6–7 add five effects, haptics, saved switches, reduced motion, Canvas digits, character expressions, floor, speed lines, celebration rays and result motion. [Screenshots](play/) include captures from development checks.
+- The debug APK passed signature verification. The release AAB passed ZIP integrity checks and remains unsigned. All 12 current JVM tests passed. Lint reported 0 errors and 10 warnings including SDK and dependency updates, orientation and incompatible lifecycle lint checks.
+- Phase 8 [test evidence](TESTING.md) covers emulator play, persistence, interruption and frame pacing. Physical hardware and five-person playtests remain outstanding. No change to the Perfect window or early-tap rules.
+- Phase 9 [release preparation](RELEASE.md) includes a draft listing and name collision. Confirm ownership or a different public title before signing or uploading. Nothing was published.

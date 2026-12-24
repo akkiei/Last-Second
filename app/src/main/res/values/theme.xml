@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Last Second</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFCB1F</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

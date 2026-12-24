@@ -1,0 +1,27 @@
+# Release preparation
+
+**Internal testing only.** The release bundle is unsigned. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
+
+## Naming
+
+Google Play lists [Last Second: Timing Game by TickLark](https://play.google.com/store/apps/details?id=com.ticklark.lastsecond). Ownership is unknown. Continue with Last Second as the local working title. If unrelated, consider a more distinctive public name and check it separately. The current ID is com.akashshukla.lastsecond.
+
+## Draft listing
+
+**Short description**
+
+Tap before zero. Survive three lives, trick timers and your own nerves.
+
+**Full description**
+
+How close can you get to zero? Tap anywhere to stop the countdown. Wait too long and you lose a life. Stop within the last 40 milliseconds to earn a Perfect, then chain Perfects for up to four times the points.
+
+Count in your head when the digits disappear. Adjust when the timer changes speed. Follow the solid ring when decoys appear. Chase your best score and closest stop offline.
+
+## Release checks
+
+- Confirm the account and review [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en). For applicable personal accounts created after 13 November 2023, plan for at least 12 continuously opted-in testers over 14 days before applying for production access.
+- Current build targets API 36. Recheck [target API requirements](https://developer.android.com/google/play/requirements/target-sdk) at upload.
+- Complete [physical playtesting](TESTING.md), check release performance, review lint warnings, test TalkBack and finalize the launcher icon, 512 px store icon, 1024 × 500 feature graphic and actual screenshots.
+- Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. This build includes no account system, analytics SDK, ads or in-app purchases. Confirm backup behavior, publisher contact and support details before publishing a policy.
+- Complete content rating, audience, ads and Data safety forms. Prepare signing and protected key backup with the owner. Verify the signed build via internal testing. Obtain approval before publishing.
