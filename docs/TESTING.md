@@ -1,8 +1,8 @@
-# Playtest plan for 0.7.0
+# Playtest plan for 0.8.0
 
-Use the debug APK for local testing. Build commands are in the README. The game saves records and settings locally. No analytics SDK is included.
+Use the playtest APK for local gameplay checks. Build commands are in the README. The game saves records and settings locally. No analytics SDK is included.
 
-## Emulator checks completed
+## Emulator checks completed in 0.7.0
 
 - Pixel 9 API 37 at 1080 × 2424. A tap with 664 ms remaining displayed 0.66, awarded 10 points and advanced. A timeout removed one life and waited for Next Round.
 - Played through Blackout, Speed Shift and Fakeout. After the last timeout the summary showed round 7 and a new best. A cold launch kept both records.
@@ -31,3 +31,23 @@ Target 60–90 seconds. Preserve the 40 ms Perfect window until there are observ
 ## Rendering notes
 
 Two short debug emulator samples from dumpsys gfxinfo showed 84/565 janky frames before moving countdown drawing to Canvas and 69/539 afterwards. The 95th percentile changed from 57 ms to 53 ms. The sessions included menu transitions and screenshots. Use a physical release build and repeated trials to judge performance before changing timing rules.
+
+## Phase 8 checks for 0.8.0
+
+All 14 JVM tests and two Android instrumented tests passed. The Android tests dispatch a touch with a 450 ms delivery delay and exercise backgrounding, activity recreation, a timeout and explicit continuation. The first test allows 200 ms of scheduling variation and checks event-time handling. The JVM tests verify the exact rating boundaries. Run on a dedicated test emulator with no other connected devices.
+
+```sh
+./gradlew :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assemblePlaytest
+tools/check-countdown.sh emulator-5554
+```
+
+The script installs the playtest APK, restarts the app and samples four seconds of the first countdown three times. It expects the default 1080 × 2424 Pixel 9 portrait layout at 420 dpi. The playtest and debug APKs use the same application ID and signing key on this machine.
+
+| Pixel 9 API 37 rendering mode | Janky frames / total | 95th percentile |
+| --- | --- | --- |
+| SwiftShader, single manual sample | 37 / 209 | 53 ms |
+| Host GPU, trial 1 | 2 / 244 | 27 ms |
+| Host GPU, trial 2 | 1 / 245 | 29 ms |
+| Host GPU, trial 3 | 2 / 241 | 17 ms |
+
+Host GPU trials used the Android emulator with `-gpu host` on Apple M3 Pro. Rendering mode materially changed these results. Physical input and display delay remain unmeasured. See the [late indicator capture](play/grace.png).

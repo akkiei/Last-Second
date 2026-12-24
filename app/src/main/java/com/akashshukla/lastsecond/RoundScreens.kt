@@ -59,14 +59,12 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
             } else {
                 val shifted by remember(r) { derivedStateOf { r.shifted(timer.longValue) } }
                 Box(Modifier.rotate(if (shifted && !settings.reduced) -5f else 0f)) {
-                    Digits(139) {
-                        val us = timer.longValue
-                        if (r.hidden(us)) "?.??" else formatTime(us.coerceAtLeast(0))
-                    }
+                    Digits(139) { r.face(timer.longValue) }
                 }
                 if (shifted) Label("×${r.curve.finalSpeed.usPerMs / 1000.0} SPEED", 23)
             }
-            Label("TAP TO STOP", 22)
+            val late by remember(r) { derivedStateOf { r.trick != Trick.BLACKOUT && timer.longValue < 0 } }
+            Label(if (late) "PAST ZERO" else "TAP TO STOP", 22)
         }
         if (r.trick == Trick.PLAIN) {
             val nervous by remember { derivedStateOf { timer.longValue <= 2_000_000 } }
@@ -127,6 +125,12 @@ private fun Digits(height: Int, value: () -> String) {
         val text = value()
         paint.textSize = font.toPx()
         val baseline = center.y - (paint.ascent() + paint.descent()) / 2
+        if (text == "LATE") {
+            val canvas = drawContext.canvas.nativeCanvas
+            paint.textSize *= .82f
+            canvas.drawText(text, center.x, center.y - (paint.ascent() + paint.descent()) / 2, paint)
+            return@Canvas
+        }
         for (i in centers.indices) {
             drawContext.canvas.nativeCanvas.drawText(text, i, i + 1, centers[i] * paint.textSize, baseline, paint)
         }
@@ -145,7 +149,7 @@ private fun Timers(r: Round, timer: LongState) {
                     else Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f)))
                 drawRoundRect(ink, cornerRadius = CornerRadius(size.height/2), style = stroke)
             }, contentAlignment = Alignment.Center) {
-            Digits(52) { formatTime(r.displayUs(slot, timer.longValue)) }
+            Digits(52) { r.face(timer.longValue, slot) }
         }
     }
 }

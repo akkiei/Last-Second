@@ -46,4 +46,11 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 - Phases 6–7 add five effects, haptics, saved switches, reduced motion, Canvas digits, character expressions, floor, speed lines, celebration rays and result motion. [Screenshots](play/) include captures from development checks.
 - The debug APK passed signature verification. The release AAB passed ZIP integrity checks and remains unsigned. All 12 current JVM tests passed. Lint reported 0 errors and 10 warnings including SDK and dependency updates, orientation and incompatible lifecycle lint checks.
 - Phase 8 [test evidence](TESTING.md) covers emulator play, persistence, interruption and frame pacing. Physical hardware and five-person playtests remain outstanding. No change to the Perfect window or early-tap rules.
-- Phase 9 [release preparation](RELEASE.md) includes a draft listing and name collision. Confirm ownership or a different public title before signing or uploading. Nothing was published.
+- Phase 9 [release preparation](RELEASE.md) includes a draft listing and name collision. Continue using Last Second as directed by the project owner. Nothing was published.
+
+## Phase 8 · 0.8.0
+
+- Retained Last Second as requested. The real clock now displays LATE after zero during the 300 ms listening window. Blackout remains hidden, decoys stop at zero and a tap at exactly zero is still Perfect. Reused timer labels and decoy rates to reduce per-frame allocations.
+- Added a non-debuggable playtest build signed locally for installation. APK signature verified. Release bundle rebuilt unsigned. No Play upload.
+- Passed 14 JVM and two Android tests. Lint reported 0 errors and 10 warnings. The [rendering checks](TESTING.md) recorded 5 janky frames across 730 host-accelerated emulator frames. Software-rendered results were much worse.
+- Remaining checks require physical phones, human playtesting and release decisions. No change to difficulty or the 40 ms Perfect window.

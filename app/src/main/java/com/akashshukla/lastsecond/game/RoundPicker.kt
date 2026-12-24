@@ -50,9 +50,21 @@ fun Round.hidden(us: Long) = trick == Trick.BLACKOUT && us <= hideAtMs * 1000L
 fun Round.shifted(us: Long) = trick == Trick.SPEED_SHIFT &&
     us <= (curve.startMs - curve.stretches.first().durationMs) * 1000L
 
+private val decoyRates = intArrayOf(123, 81, 145, 92, 112)
+
 fun Round.displayUs(slot: Int, realUs: Long): Long {
     if (slot == realSlot) return realUs.coerceAtLeast(0)
     val start = curve.startMs * 1000
-    val rate = listOf(123, 81, 145, 92, 112)[slot]
+    val rate = decoyRates[slot]
     return (start - (start - realUs) * rate / 100).coerceAtLeast(0)
+}
+
+// V1 timers start at most five seconds from zero. Reuse labels in the draw loop.
+private val faces = Array(501) { formatTime(it * 10_000L) }
+
+fun Round.face(realUs: Long, slot: Int = realSlot): String {
+    if (hidden(realUs)) return "?.??"
+    if (slot == realSlot && realUs < 0) return "LATE"
+    val us = displayUs(slot, realUs)
+    return faces.getOrNull((us / 10_000).toInt()) ?: formatTime(us)
 }

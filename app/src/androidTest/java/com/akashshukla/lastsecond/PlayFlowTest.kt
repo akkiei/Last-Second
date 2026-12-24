@@ -1,0 +1,72 @@
+package com.akashshukla.lastsecond
+
+import android.os.SystemClock
+import android.view.MotionEvent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.akashshukla.lastsecond.game.Phase
+import com.akashshukla.lastsecond.game.Rating
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PlayFlowTest {
+    private fun PlayModel.awaitPhase(phase: Phase): Play = runBlocking {
+        withTimeout(9000) { checkNotNull(play.first { it?.phase == phase }) }
+    }
+
+    private fun withRun(test: (ActivityScenario<MainActivity>, PlayModel) -> Unit) {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var game: PlayModel
+            scenario.onActivity {
+                game = ViewModelProvider(it)[PlayModel::class.java]
+                game.start()
+            }
+            game.awaitPhase(Phase.RUNNING)
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            test(scenario, game)
+        }
+    }
+
+    @Test fun touchDeliveryDelayDoesNotChangeStopTime() = withRun { scenario, game ->
+        // Replay the original finger-down time through the actual Compose input handler.
+        SystemClock.sleep(300)
+        val down = SystemClock.uptimeMillis()
+        var visible = 0L
+        scenario.onActivity { visible = game.time.longValue }
+        SystemClock.sleep(450)
+        scenario.onActivity { activity ->
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(down, down, action, 150f, 300f, 0)
+                try { activity.dispatchTouchEvent(event) } finally { event.recycle() }
+            }
+        }
+        val stopped = checkNotNull(game.awaitPhase(Phase.RESULT).result?.remainingUs)
+        assertTrue("Visible $visible, stopped $stopped", kotlin.math.abs(visible - stopped) < 200_000)
+    }
+
+    @Test fun recreationRestartsSameRoundAndTimeoutWaitsForNext() = withRun { scenario, game ->
+        val initial = game.play.value!!
+        scenario.moveToState(Lifecycle.State.CREATED)
+        SystemClock.sleep(5500)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        scenario.recreate()
+        val resumed = game.awaitPhase(Phase.RUNNING)
+        assertEquals(initial, resumed)
+        val missed = game.awaitPhase(Phase.RESULT)
+        assertEquals(2, missed.run.lives)
+        assertEquals(Rating.LATE, missed.result?.rating)
+        assertNull(missed.result?.remainingUs)
+        SystemClock.sleep(1400)
+        assertEquals(missed, game.play.value)
+        scenario.onActivity { game.next() }
+        assertEquals(2, game.awaitPhase(Phase.RUNNING).round.number)
+    }
+}
