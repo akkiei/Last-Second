@@ -54,3 +54,8 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 - Added a non-debuggable playtest build signed locally for installation. APK signature verified. Release bundle rebuilt unsigned. No Play upload.
 - Passed 14 JVM and two Android tests. Lint reported 0 errors and 10 warnings. The [rendering checks](TESTING.md) recorded 5 janky frames across 730 host-accelerated emulator frames. Software-rendered results were much worse.
 - Remaining checks require physical phones, human playtesting and release decisions. No change to difficulty or the 40 ms Perfect window.
+
+## First physical-device check · 0.8.0
+
+- Installed and launched the playtest APK on Android 17. Observed trick progression, scoring, loss of the last life and the return to Home. See [device measurements](TESTING.md#first-physical-device-session--080).
+- Remaining validation includes a lower-end device, sustained high-refresh gameplay, physical feedback and five-person playtesting. No balance changes made.

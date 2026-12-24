@@ -10,9 +10,15 @@ Use the playtest APK for local gameplay checks. Build commands are in the README
 - 720 × 1280 at 360 dpi. Checked home, countdown, late result and pause. A tap 39 ms past zero displayed a loss.
 - JVM tests simulate identical timestamps at 60, 90 and 120 Hz. This does not measure display or touch latency. Audio output was disabled on the emulator.
 
+## First physical-device session · 0.8.0
+
+Android 17, 1080 × 2392, adaptive display capable of 120 Hz. The locally signed playtest APK installed and cold-launched in 675 ms. Controls remained with the player throughout. Observed round 4 Blackout, round 5 Speed Shift, a Good stop with the expected 30 points, the final timeout and records on return to Home.
+
+A cumulative gfxinfo sample across gameplay and menu transitions showed 4,728 frames, 5 janky frames (0.11%), a 15 ms median, 34 ms p95 and 40 ms p99. The legacy counter reported 3,894 janky frames (82.36%). The two counters disagree substantially. The display reported 90 Hz during play and individual frame intervals included about 11 and 16.6 ms. This session does not establish sustained 120 Hz, perceived smoothness or touch-to-display latency. No app crash was observed.
+
 ## Physical-device checks still needed
 
-Try one budget phone and a 120 Hz phone. Check frame pacing, touch response, haptic intensity, tick alignment and sound levels. Verify silence during Blackout, no extra lives lost from calls or lock/unlock, no repeated result from two fingers, and readable layouts at larger font scales. Check the game with both feedback switches disabled.
+Compare a budget phone with a verified 120 Hz session. Check frame pacing, touch response, haptic intensity, tick alignment and sound levels. Verify silence during Blackout, no extra lives lost from calls or lock/unlock, no repeated result from two fingers, and readable layouts at larger font scales. Check the game with both feedback switches disabled.
 
 ## Five-person playtest
 
