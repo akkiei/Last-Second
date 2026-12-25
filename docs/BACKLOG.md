@@ -2,9 +2,9 @@
 
 ## ADS-01 · Optional AdMob continue
 
-**Priority P1 · Test integration available in 0.11.0.** **From 0.14.0, `adsEnabled=true` adds the same optional offer to debug, playtest and release, using Google's sample IDs.** The separate adsTest APK uses the [Google sample app ID](https://developers.google.com/admob/android/quick-start) and rewarded test unit. UMP runs at launch. The offer requires consent eligibility, an available ad and a classic loss after round five. With `adsEnabled=false`, debug, playtest and release exclude the ad and consent SDKs. Measure ad-free replay and retention before any production trial.
+**Priority P1 · Test integration available in 0.11.0.** **From 0.14.0, `adsEnabled=true` adds the same optional offer to debug, playtest and release, using Google's sample ad.** The separate adsTest APK uses the [Google sample app ID](https://developers.google.com/admob/android/quick-start) and rewarded test unit. UMP runs at launch. The offer requires consent eligibility, an available ad and a classic loss after round five. With `adsEnabled=false`, debug, playtest and release exclude the ad and consent SDKs. Measure ad-free replay and retention before any production trial.
 
-On the API 37 emulator a sample reward after round six restored one life in round seven. Losing it ended the run without another offer. JVM tests cover reversed and duplicate callbacks, failure and no reward. Production IDs, consent message configuration, failure testing and rollout remain open. Replace the sample IDs in `gradle.properties` before production.
+On the API 37 emulator a sample reward after round six restored one life in round seven. Losing it ended the run without another offer. JVM tests cover reversed and duplicate callbacks, failure and no reward. Production IDs are configured. Consent message configuration, failure testing and rollout remain open. Set `adMobTestAds=false` in `gradle.properties` for the production release.
 
 ### Player experience
 

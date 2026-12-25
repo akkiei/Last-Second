@@ -24,11 +24,13 @@ val sampleRewardedAd = "ca-app-pub-3940256099942544/5224354917"
 val adsEnabled = !offlineOnly && (providers.gradleProperty("adsEnabled").orNull?.toBooleanStrict() ?: false)
 val adMobApp = providers.gradleProperty("adMobAppId").orNull?.trim() ?: sampleAdMobApp
 val rewardedAd = providers.gradleProperty("adMobRewardedId").orNull?.trim() ?: sampleRewardedAd
+val testAds = providers.gradleProperty("adMobTestAds").orNull?.toBooleanStrict() ?: true
 if (adsEnabled) {
     require(adMobApp.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]+"))) { "adMobAppId must be an AdMob app ID (contains ~)" }
     require(rewardedAd.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]+"))) { "adMobRewardedId must be an ad unit ID (contains /)" }
-    require((adMobApp == sampleAdMobApp) == (rewardedAd == sampleRewardedAd)) {
-        "Set both adMobAppId and adMobRewardedId, or use both Google sample IDs"
+    require(testAds || (adMobApp != sampleAdMobApp && rewardedAd != sampleRewardedAd &&
+        adMobApp.substringBefore('~') == rewardedAd.substringBefore('/'))) {
+        "Live ads need your own adMobAppId and adMobRewardedId from the same AdMob account"
     }
 }
 val adsBuilds = if (adsEnabled) gamesBuilds + "adsTest" else listOf("adsTest")
@@ -71,13 +73,13 @@ android {
     sourceSets.getByName("adsTest").kotlin.directories.add("src/noGames/java")
     for (variant in gamesBuilds + "adsTest") {
         val hasAds = variant in adsBuilds
-        val live = hasAds && variant != "adsTest"
+        val liveAds = variant == "release" && !testAds
         sourceSets.getByName(variant).kotlin.directories.add(if (hasAds) "src/ads/java" else "src/offline/java")
         buildTypes.getByName(variant) {
             buildConfigField("boolean", "ADS_ENABLED", hasAds.toString())
             if (hasAds) {
-                buildConfigField("String", "REWARDED_AD_ID", "\"${if (live) rewardedAd else sampleRewardedAd}\"")
-                manifestPlaceholders["adMobAppId"] = if (live) adMobApp else sampleAdMobApp
+                buildConfigField("String", "REWARDED_AD_ID", "\"${if (liveAds) rewardedAd else sampleRewardedAd}\"")
+                manifestPlaceholders["adMobAppId"] = if (variant != "adsTest") adMobApp else sampleAdMobApp
             }
         }
     }

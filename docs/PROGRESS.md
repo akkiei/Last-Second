@@ -135,7 +135,7 @@ Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group crea
 
 ## 0.14.0 (10) · Optional rewarded ad
 
-- Added `adsEnabled=true` to include the optional rewarded continue in debug, playtest and release alongside Play Games sign-in. It uses Google's sample ad IDs.
+- Added `adsEnabled=true` to include the optional rewarded continue in debug, playtest and release alongside Play Games sign-in. The AdMob IDs for Last Second are configured. `adMobTestAds=true` keeps the sample ad in every build.
 - A run continued with an ad counts once toward the guest sign-in prompt.
 - Unit tests, release lint, the release bundle and eight Android tests passed. On an emulator, a sample ad after round six gave one life in round seven, with no second offer.
 - Not verified: consent form in regions that require it, a physical phone, and live ad units.
@@ -151,6 +151,6 @@ Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group crea
 | 5. Data safety and content rating | [Answers prepared](PLAY_CONSOLE.md). Console forms pending. |
 | 6. Signed release bundle | Run `tools/sign-release.sh`. The 0.12.0 bundle lacks the privacy link and sign-in prompt. Upload key backup pending. |
 | 7. Closed testing | [Group and track setup](CLOSED_TESTING.md) pending. |
-| 8. Production AdMob | Sample ads are in the build. AdMob account, own IDs and consent message pending. |
+| 8. Production AdMob | IDs configured and test ads on. Consent message and AdMob approval pending. |
 | 9. Tester feedback | Closed test pending. |
 | 10. Production access | Pending testing and owner approval. |
