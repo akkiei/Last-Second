@@ -1,5 +1,7 @@
 # Google Play Games profiles
 
+**0.13.0:** sign-in and the guest prompt are on. The leaderboard is off through `leaderboardEnabled=false` in [gradle.properties](../gradle.properties). The comment there lists the steps for turning it on.
+
 The optional [Play Games Services v2 integration](https://developer.android.com/games/pgs/android/android-signin) supports existing profiles and profile creation. Google handles the account flow. The game never asks for a password. Personal records, Daily Challenge, mastery and tester slots stay local and are shared across accounts on this installation. Connecting a profile does not enable cloud saves.
 
 ## Configure Last Second
@@ -11,7 +13,7 @@ The optional [Play Games Services v2 integration](https://developer.android.com/
 
 ## Enable and verify
 
-The supplied project ID and Classic leaderboard ID are configured in [gradle.properties](../gradle.properties). Debug, playtest and release use them by default. The separate adsTest package is excluded.
+The supplied project ID and Classic leaderboard ID are configured in [gradle.properties](../gradle.properties). Debug, playtest and release use the project ID. They use the leaderboard ID only when `leaderboardEnabled` is true. The separate adsTest package is excluded.
 
 ```sh
 ./gradlew :app:assemblePlaytest
@@ -35,6 +37,10 @@ The leaderboard button appears on Home only when both IDs are supplied. Guests c
 At Classic game over the app submits the run's points when the same Play Games identity is available at the start and end. Google keeps the highest score per profile. The app does not backfill device records or submit practice, Daily, abandoned or continued runs. If identity is unavailable, the game still works and keeps its usual local records. There is no app-managed upload queue. The SDK handles submitted scores. Client scores are not independently verified by a game server.
 
 Before rollout use two authorized public test profiles. Finish a Classic run on each and check ordering, then score lower and verify the higher entry remains. Also check private profile visibility, sign-out, offline mode, switching accounts mid-run and cancelling the native leaderboard.
+
+## Guest sign-in prompt
+
+Guests see a sign-in dialog on Home after 3 completed Classic or Daily runs, then after 7 more, then after 15 more. It does not appear again after the third time. Practice and abandoned runs do not count. The dialog waits for Play Games to report a guest and never interrupts a run. Its wording mentions rankings only when the leaderboard is on. Builds without Play Games do not show it. The run and prompt counts stay in local preferences.
 
 ## Troubleshooting local sign-in
 

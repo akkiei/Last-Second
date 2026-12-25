@@ -126,17 +126,24 @@ Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group crea
 - Installed and launched the playtest APK on the Nothing A001T under `com.akkiei.lastsecond`. The previous package remains installed separately. The installed checksum matched.
 - Live Google Play Games authentication returned `DEVELOPER_ERROR`. The phone reported the expected project ID, package and signing fingerprint. Verify the Android OAuth credential link and Play Games tester access before retrying. Live score submission and public rankings remain unverified.
 
-## Release checklist · 0.12.0 (8)
+## 0.13.0 (9) · Closed testing preparation
+
+- Added a privacy policy link in Settings and a guest sign-in prompt.
+- Turned the leaderboard off with `leaderboardEnabled=false` for the closed test. Sign-in and the prompt stay on. An app-owned leaderboard is a later option.
+- Play Games sign-in works on the Nothing A001T after adding an Android credential for the debug certificate. A Play-installed build and live score submission remain unverified.
+- 37 unit tests and eight Android tests passed. Release lint and bundle build succeeded. The signing script was tested with a throwaway key and the result passed bundletool validation.
+
+## Release checklist · 0.13.0 (9)
 
 | Step | Status |
 | --- | --- |
-| 1. Play Games sign-in | Blocked by DEVELOPER_ERROR. Verify credential link and tester access. |
-| 2. Worldwide leaderboard | Live verification pending sign-in. |
-| 3. Store listing | Local assets and copy prepared. Console completion unverified. |
-| 4. Privacy policy | Draft ready. Publisher identity, support contact and public URL pending. |
-| 5. Data safety and content rating | Console forms pending. Current release excludes the advertising ID permission and ads SDK. |
-| 6. Signed release bundle | Local candidate at `build/internal/Last-Second-0.12.0-8.aab`. Signature and bundletool validation passed. Upload key backup pending. No upload or rollout. |
-| 7. Closed testing | Google Groups setup guide prepared. The visible draft is for internal testing. |
+| 1. Play Games sign-in | Working for local builds. Verify on a Play install. |
+| 2. Worldwide leaderboard | Off for this release. See LEAD-01 in the backlog. |
+| 3. Store listing | Files in `docs/store/upload`. Console entry pending. |
+| 4. Privacy policy | Page written. GitHub Pages hosting pending. |
+| 5. Data safety and content rating | [Answers prepared](PLAY_CONSOLE.md). Console forms pending. |
+| 6. Signed release bundle | Run `tools/sign-release.sh`. The 0.12.0 bundle lacks the privacy link and sign-in prompt. Upload key backup pending. |
+| 7. Closed testing | [Group and track setup](CLOSED_TESTING.md) pending. |
 | 8. Production AdMob | Deferred. Test ads remain isolated. |
 | 9. Tester feedback | Closed test pending. |
 | 10. Production access | Pending testing and owner approval. |

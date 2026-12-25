@@ -1,6 +1,8 @@
-# Last Second privacy notice · draft for 0.12.0
+# Last Second privacy implementation notes · 0.13.0
 
-Last Second works offline without an account. The standard build includes Google Play Games Services for profile and ranking features. It contains no advertising SDK. It stores settings, best scores, closest stops, challenge progress, recent challenges and the current Daily Challenge on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
+The public policy is [privacy.html](privacy.html), linked from Settings. Update both files when data handling changes. The internal adsTest package is not covered by the public policy.
+
+Last Second works offline without an account. The standard build includes Google Play Games Services for optional sign-in. It contains no advertising SDK. The leaderboard is off in 0.13.0. It stores settings, best scores, closest stops, challenge progress, recent challenges, the current Daily Challenge and sign-in prompt counts on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
 
 ## Playtest history
 
@@ -14,12 +16,8 @@ When enabled, history records classic attempts and exits, including a numbered s
 
 **Export CSV** writes the selected slot's history to the destination you choose. **Share score** creates a PNG with mode, date, score, rounds, closest stop and Perfect count. Android lets you select a recipient. The receiving app or storage service handles the copy under its own terms. Score images are cached locally. The game removes images older than a day when creating another card. You can also clear the app cache.
 
-## Before publication
-
-Add the publisher's legal identity, contact address and effective date. Verify the final signed build and backup settings before publishing this notice. The separate internal adsTest package connects to Google services for consent and sample ads. This notice does not cover that package.
-
 ## Builds with Play Games Services
 
-In the standard build, Play Games Services checks for an existing profile and handles sign-in and profile creation through Google. The app uses authentication status in Settings. It does not copy player IDs or names into scores, telemetry, exports or shared cards. Progress remains on the installation. Complete a separate SDK data review before distributing a connected build.
+In the standard build, Play Games Services checks for an existing profile and handles sign-in and profile creation through Google. The app uses authentication status in Settings. It does not copy player IDs or names into scores, telemetry, exports or shared cards. Progress remains on the installation.
 
 With the world leaderboard enabled, Last Second reads the Play Games player ID in memory to check that a Classic run belongs to the same profile from start to finish. The app submits eligible scores to Google Play Games under that profile. Google controls public display according to [gameplay visibility settings](https://developer.android.com/games/pgs/leaderboards). Local tester slots and playtest history are excluded. Clearing game storage does not delete a leaderboard entry held by Google.

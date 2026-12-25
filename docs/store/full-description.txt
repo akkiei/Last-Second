@@ -16,4 +16,4 @@ Take on the Daily Challenge
 
 Everyone gets the same ten rounds each day. You have three lives and one attempt, with three hard rounds at the end. Pause between rounds, pick up where you left off that day and share your score card with friends.
 
-Play offline without an account. Track your best score and closest stop, then see if you can shave off one more millisecond.
+Play offline without an account, or sign in with Google Play Games. Track your best score and closest stop, then see if you can shave off one more millisecond.
