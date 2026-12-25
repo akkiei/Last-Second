@@ -29,3 +29,7 @@ Review the [512 px icon](store/icon.png), [1024 × 500 feature graphic](store/fe
 - Complete [physical playtesting](TESTING.md), check release performance, review lint warnings, test TalkBack and finalize the launcher icon, 512 px store icon, 1024 × 500 feature graphic and actual screenshots.
 - Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. Optional playtest history stays on the device until manually exported. See [telemetry](TELEMETRY.md) for retention, fields and deletion. This build includes no account system, analytics SDK, ads or in-app purchases. Confirm backup behavior, publisher contact and support details before publishing a policy.
 - Complete content rating, audience, ads and Data safety forms. Prepare signing and protected key backup with the owner. Verify the signed build via internal testing. Obtain approval before publishing.
+
+## Closed testing
+
+Use the [Google Groups setup and invitation template](CLOSED_TESTING.md) for the closed track.

@@ -114,3 +114,7 @@ Added original vector icons beside the Home labels for Play, Daily Challenge, Ch
 ## 0.11.2 (7) · Android package rename
 
 Changed the application ID and Kotlin namespace to `com.akkiei.lastsecond`. Verified the APK, release bundle and Play Games manifest, including the score provider. The local playtest signing fingerprint is unchanged. All 35 JVM and six Android tests passed. The emulator cold-launched the new package. The existing phone installation remains separate with its original local records.
+
+## Closed testing preparation
+
+Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group creation, Play Console configuration and release are pending.
