@@ -11,8 +11,8 @@ android {
         applicationId = "com.akashshukla.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.11.0"
+        versionCode = 6
+        versionName = "0.11.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

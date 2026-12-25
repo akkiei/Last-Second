@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.platform.LocalContext
@@ -207,9 +208,17 @@ fun Poster(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun Action(title: String, onClick: () -> Unit) {
+private fun ButtonGlyph(resource: Int, size: Int = 23) {
+    Icon(painterResource(resource), contentDescription = null,
+        modifier = Modifier.size((size * LocalScale.current).dp))
+    Spacer(Modifier.width((8 * LocalScale.current).dp))
+}
+
+@Composable
+fun Action(title: String, onClick: () -> Unit, icon: Int? = null) {
     Button(onClick, Modifier.fillMaxWidth(.78f).heightIn(min = 52.dp),
         colors = ButtonDefaults.buttonColors(containerColor = ink, contentColor = Color.White)) {
+        if (icon != null) ButtonGlyph(icon, 30)
         Label(title, 36, headline = true)
     }
 }
@@ -233,24 +242,31 @@ private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, sta
     Clock(false, Modifier.size((161 * LocalScale.current).dp).graphicsLayer {
         rotationZ = tilt?.value ?: 0f
     })
-    Action("PLAY", start)
+    Action("PLAY", start, R.drawable.ic_play)
     Button(daily,Modifier.fillMaxWidth(.78f),border=BorderStroke(2.dp,ink),
         colors=ButtonDefaults.buttonColors(containerColor=mint,contentColor=ink)) {
+        ButtonGlyph(R.drawable.ic_daily)
         Label(when {
             saved == null -> "DAILY CHALLENGE"
             saved.finished -> "DAILY   •   ${saved.run.score} PTS"
             else -> "RESUME DAILY   •   ${saved.completed}/10"
         },21,headline=true)
     }
-    OutlinedButton(library, Modifier.fillMaxWidth(.78f), border = BorderStroke(2.dp,ink)) {
-        Label("CHALLENGES   ${collection.discovered}/30    ★ ${collection.stars}",20,color=ink)
+    OutlinedButton(library, Modifier.fillMaxWidth(.78f), border = BorderStroke(2.dp,ink),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)) {
+        ButtonGlyph(R.drawable.ic_challenges)
+        Label("CHALLENGES   ${collection.discovered}/30    ★ ${collection.stars}",19,color=ink)
     }
     Label("BEST  ${settings.best}     •     CLOSEST  ${precision(settings.closest)}", 21)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(stats) {
+            ButtonGlyph(R.drawable.ic_stats)
             Label(if (settings.logging) "STATS • LOGGING P${settings.player}" else "STATS • OFF", 17, color = ink)
         }
-        TextButton(options) { Label("SETTINGS", 17, color = ink) }
+        TextButton(options) {
+            ButtonGlyph(R.drawable.ic_settings)
+            Label("SETTINGS", 17, color = ink)
+        }
     }
 }
 

@@ -94,3 +94,7 @@ The build retains high scores, settings and history on upgrade. Collection progr
 - Classic and Daily results can create a PNG for Android sharing. Added listing graphics, emulator captures and a privacy draft.
 - Verified the optional extra life with a Google test ad on the emulator. Keep production ads in the [backlog](BACKLOG.md).
 - Updated the Nothing A001T in place over wireless ADB and confirmed version 0.11.0. On-device gameplay review remains open.
+
+## 25 December · 0.11.1 (6)
+
+Added original vector icons beside the Home labels for Play, Daily Challenge, Challenges, Stats and Settings. Verified all five tap targets on the emulator, checked the layout at two display sizes and with increased font scaling, and confirmed the in-place update preserved records on the Nothing A001T. Unit tests and release bundle build passed. Debug lint reported 11 warnings and zero errors.
