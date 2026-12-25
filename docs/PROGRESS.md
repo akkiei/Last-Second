@@ -98,3 +98,9 @@ The build retains high scores, settings and history on upgrade. Collection progr
 ## 25 December · 0.11.1 (6)
 
 Added original vector icons beside the Home labels for Play, Daily Challenge, Challenges, Stats and Settings. Verified all five tap targets on the emulator, checked the layout at two display sizes and with increased font scaling, and confirmed the in-place update preserved records on the Nothing A001T. Unit tests and release bundle build passed. Debug lint reported 11 warnings and zero errors.
+
+## Google Play Games · awaiting console setup
+
+- Implemented Play Games Services v2 profile access in Home → Settings. A configured build checks existing authentication. Profile creation requires an explicit tap. Offline play stays available and local scores remain separate from Google identity.
+- Compiled the configured APK and bundle with a temporary build-only numeric ID. Inspected the manifest and rebuilt the default variants without Google Play Games. No placeholder build was installed.
+- 32 unit tests and six Android tests passed. The profile UI test uses simulated cancellation and retry. Real authentication requires the [console setup](PLAY_GAMES.md), an Android credential and an authorized test account. The phone remains on 0.11.1.

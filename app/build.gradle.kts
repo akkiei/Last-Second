@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
 }
 
+val gamesProject = providers.gradleProperty("playGamesProjectId").orNull?.trim()
+if (gamesProject != null) {
+    require(gamesProject.matches(Regex("[1-9][0-9]+"))) {
+        "playGamesProjectId must be the numeric Play Games Services project ID"
+    }
+}
+val gamesBuilds = listOf("debug", "playtest", "release")
+
 android {
     namespace = "com.akashshukla.lastsecond"
     compileSdk = 36
@@ -27,16 +35,31 @@ android {
             matchingFallbacks += "release"
         }
     }
-    listOf("debug", "playtest", "release").forEach {
-        sourceSets.getByName(it).kotlin.srcDir("src/offline/java")
+    for (variant in gamesBuilds) {
+        val sources = sourceSets.getByName(variant)
+        sources.kotlin.directories.add("src/offline/java")
+        if (gamesProject != null) {
+            sources.kotlin.directories.add("src/playGames/java")
+            sources.manifest.srcFile("src/playGames/AndroidManifest.xml")
+            buildTypes.getByName(variant).resValue("string", "game_services_project_id", gamesProject)
+        } else {
+            sources.kotlin.directories.add("src/noGames/java")
+        }
     }
+    sourceSets.getByName("adsTest").kotlin.directories.add("src/noGames/java")
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
 dependencies {
+    if (gamesProject != null) {
+        for (variant in gamesBuilds) {
+            add("${variant}Implementation", "com.google.android.gms:play-services-games-v2:22.1.0")
+        }
+    }
     "adsTestImplementation"("com.google.android.gms:play-services-ads:25.6.0")
     "adsTestImplementation"("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("androidx.core:core-ktx:1.17.0")

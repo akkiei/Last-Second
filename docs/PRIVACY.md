@@ -17,3 +17,7 @@ When enabled, history records classic attempts and exits, including a numbered s
 ## Before publication
 
 Add the publisher's legal identity, contact address and effective date. Verify the final signed build and backup settings before publishing this notice. The separate internal adsTest package connects to Google services for consent and sample ads. This notice does not cover that package.
+
+## Builds with Play Games Services
+
+The offline notice above applies to builds without a Play Games project ID. When configured, Play Games Services checks for an existing profile and handles sign-in and profile creation through Google. The app uses authentication status in Settings. It does not copy player IDs or names into scores, telemetry, exports or shared cards. Progress remains on the installation. Complete a separate SDK data review before distributing a connected build.

@@ -173,6 +173,7 @@ private fun LastSecond(model: PlayModel) {
             title = { Text(if (p == null) "SETTINGS" else "PAUSED", fontFamily = anton, fontSize = 34.sp) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (p == null) GamesAccount()
                     ads.privacy?.let { TextButton(it) { Text("Ad privacy options") } }
                     Toggle("Sound", settings.audio) { model.preferences(settings.copy(audio = it)) }
                     Toggle("Vibration", settings.haptic) { model.preferences(settings.copy(haptic = it)) }
