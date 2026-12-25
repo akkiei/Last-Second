@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Anton Regular | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/anton) | Titles, large digits and Play |
 | Barlow Semi Condensed Bold | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowsemicondensed) | Labels and HUD |
-| Stopwatch | [Clock.kt](../app/src/main/java/com/akashshukla/lastsecond/Clock.kt) | Original Canvas drawing, nervous and happy states |
+| Stopwatch | [Clock.kt](../app/src/main/java/com/akkiei/lastsecond/Clock.kt) | Original Canvas drawing, nervous and happy states |
 | [Concept board](design/core.png) | Generated with imagegen | Art direction only, excluded from APK |
 
 Both font files are unmodified and bundled in app/src/main/res/font. Their SIL Open Font License 1.1 notices are packaged under [assets/licenses](../app/src/main/assets/licenses). Keep the notices when distributing the fonts. No runtime font downloads or external sprite packs.

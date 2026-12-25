@@ -4,7 +4,7 @@ set -euo pipefail
 serial=${1:?Usage: tools/check-countdown.sh emulator-5554}
 [[ $serial =~ ^emulator-[0-9]+$ ]] || { echo "Expected an emulator serial" >&2; exit 1; }
 device() { adb -s "$serial" "$@"; }
-package=com.akashshukla.lastsecond
+package=com.akkiei.lastsecond
 [[ $(device shell wm size) == "Physical size: 1080x2424" ]] || { echo "Expected Pixel 9 at native size" >&2; exit 1; }
 device install -r app/build/outputs/apk/playtest/app-playtest.apk
 for trial in 1 2 3; do

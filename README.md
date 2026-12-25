@@ -1,6 +1,6 @@
 # Last Second
 
-Offline Android timing game, build 0.11.1. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
+Offline Android timing game, build 0.11.2. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
 
 Open **Challenges** to preview all 30 variations and practice immediately. A scored run unlocks stars and boss combinations. [Read the challenge guide](docs/CHALLENGES.md).
 
@@ -23,10 +23,10 @@ Use JDK 17, Android SDK platform 36 and the Gradle wrapper. Set ANDROID_HOME or 
 ```sh
 ./gradlew :app:assemblePlaytest :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:bundleRelease
 adb -e install -r app/build/outputs/apk/playtest/app-playtest.apk
-adb -e shell am start -n com.akashshukla.lastsecond/.MainActivity
+adb -e shell am start -n com.akkiei.lastsecond/.MainActivity
 ```
 
-The adb commands assume a single running emulator. The playtest APK uses release settings with the local debug signing key. It can update a debug install signed with the same key. Use a dedicated emulator for instrumented tests. The release bundle in app/build/outputs/bundle/release is unsigned. The provisional application ID is com.akashshukla.lastsecond.
+The adb commands assume a single running emulator. The playtest APK uses release settings with the local debug signing key. It can update a debug install signed with the same key. Use a dedicated emulator for instrumented tests. The release bundle in app/build/outputs/bundle/release is unsigned. The application ID is `com.akkiei.lastsecond`. Android installs this separately from builds made before the package rename.
 
 [Progress](docs/PROGRESS.md) · [Design guide](docs/GAME_DESIGN.md) · [Asset inventory](docs/ASSETS.md) · [Testing](docs/TESTING.md) · [Release notes](docs/RELEASE.md)
 

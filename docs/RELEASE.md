@@ -4,7 +4,7 @@
 
 ## Naming
 
-Google Play lists [Last Second: Timing Game by TickLark](https://play.google.com/store/apps/details?id=com.ticklark.lastsecond). The project owner confirmed that the game concepts differ and wants to continue with Last Second. Keep the existing title throughout development. The current ID is com.akashshukla.lastsecond.
+Google Play lists [Last Second: Timing Game by TickLark](https://play.google.com/store/apps/details?id=com.ticklark.lastsecond). The project owner confirmed that the game concepts differ and wants to continue with Last Second. Keep the existing title throughout development. The current ID is com.akkiei.lastsecond.
 
 ## Draft listing
 

@@ -18,15 +18,15 @@ if (classicBoard != null) {
 val gamesBuilds = listOf("debug", "playtest", "release")
 
 android {
-    namespace = "com.akashshukla.lastsecond"
+    namespace = "com.akkiei.lastsecond"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.akashshukla.lastsecond"
+        applicationId = "com.akkiei.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.11.1"
+        versionCode = 7
+        versionName = "0.11.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

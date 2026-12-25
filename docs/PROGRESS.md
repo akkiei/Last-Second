@@ -24,7 +24,7 @@ Updated 25 December 2026. Continue development without routine approval stops. F
 
 ## Phase 1 verification
 
-- Created Git repository, Gradle wrapper and native Compose application. Provisional ID `com.akashshukla.lastsecond`, target and compile API 36.
+- Created Git repository, Gradle wrapper and native Compose application. Initial target and compile API 36.
 - Debug build, one JVM navigation test and lint completed. Lint reported zero errors and seven warnings covering dependency and SDK updates, fixed orientation and two skipped lifecycle checks due to an incompatible library lint registry.
 - Installed and cold-launched on a Pixel 9 API 37 emulator. Inspected [Home](design/home.png), [Countdown](design/countdown.png) and [Perfect](design/perfect.png). Corrected the clock rotation pivot and checked fresh captures.
 - [Artwork and font sources](ASSETS.md). Build and launch instructions are in the [README](../README.md).
@@ -32,11 +32,11 @@ Updated 25 December 2026. Continue development without routine approval stops. F
 
 ## Phase 2 verification
 
-- Phase 1 visual direction approved. The installed preview remains separate from [the engine](../app/src/main/java/com/akashshukla/lastsecond/game).
+- Phase 1 visual direction approved. The installed preview remains separate from [the engine](../app/src/main/java/com/akkiei/lastsecond/game).
 - Kotlin timing curves use integer microseconds internally and uptime milliseconds for frame and touch inputs. A tap at zero wins. The real-time window closes at 300 ms after zero. A missing tap is distinct from a late one.
 - Implemented six ratings, truncated display, combo cap/reset, three lives, ready/result delays, explicit continuation after a lost life, game over and same-round restart after interruption.
 - The picker uses 10 ms start increments. Speed changes occur at least one second into the round with at least 1.50 remaining. After round 6, a 1/6 chance of a plain round after a trick and no consecutive plain rounds yield about one plain round in seven.
-- Debug APK assembled. All nine JVM tests passed, including [eight engine tests](../app/src/test/java/com/akashshukla/lastsecond/game/EngineTest.kt) with a 10,000-round seeded simulation. Run the Gradle checks in the README to reproduce.
+- Debug APK assembled. All nine JVM tests passed, including [eight engine tests](../app/src/test/java/com/akkiei/lastsecond/game/EngineTest.kt) with a 10,000-round seeded simulation. Run the Gradle checks in the README to reproduce.
 - Phase 3 will connect frame and finger-down timestamps to the plain-round prototype. Device input latency, UI lifecycle integration and perceived fairness still need live testing.
 
 ## Playable build 0.7.0
@@ -110,3 +110,7 @@ Added original vector icons beside the Home labels for Play, Daily Challenge, Ch
 - Added a World Leaderboard button for configured builds. The dialog offers Play Games sign-in and opens the native public, all-time Classic standings. Public visibility follows each player's sharing settings.
 - Only completed Classic runs with matching player IDs at both ends qualify. No device record backfill, Daily Challenge, practice or continued runs.
 - Verified score eligibility, account switching, sign-in retries and leaderboard open failure with simulated responses. Live ranking needs the [Play Games project and Classic leaderboard IDs](PLAY_GAMES.md#world-leaderboard) plus two authorized public testers. The offline phone build remains unchanged.
+
+## 0.11.2 (7) · Android package rename
+
+Changed the application ID and Kotlin namespace to `com.akkiei.lastsecond`. Verified the APK, release bundle and Play Games manifest, including the score provider. The local playtest signing fingerprint is unchanged. All 35 JVM and six Android tests passed. The emulator cold-launched the new package. The existing phone installation remains separate with its original local records.

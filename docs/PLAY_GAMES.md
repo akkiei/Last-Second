@@ -5,7 +5,7 @@ The optional [Play Games Services v2 integration](https://developer.android.com/
 ## Configure Last Second
 
 1. Open [Play Console](https://play.google.com/console/) and select or create Last Second. Under **Grow users → Play Games Services → Setup and management → Configuration**, create a game and link its Google Cloud project. Follow [Google's setup guide](https://developer.android.com/games/pgs/console/setup) for the consent screen.
-2. Add an Android credential in Play Games Services and link the Android OAuth client. For the local playtest use package `com.akashshukla.lastsecond` and certificate SHA-1 `6B:36:B5:26:6D:66:7F:B9:1A:F8:A2:74:6F:B1:F3:AC:40:9D:73:9C`. Other signing keys need their own credentials. For Play distribution register the Play app signing certificate.
+2. Add an Android credential in Play Games Services and link the Android OAuth client. For the local playtest use package `com.akkiei.lastsecond` and certificate SHA-1 `6B:36:B5:26:6D:66:7F:B9:1A:F8:A2:74:6F:B1:F3:AC:40:9D:73:9C`. Other signing keys need their own credentials. For Play distribution register the Play app signing certificate.
 3. Add the phone's Google account to **Play Games Services → Testers** and to the consent screen's test audience if applicable. Allow time for access to propagate. Keep the game unpublished while testing.
 4. Copy the numeric **Game services project ID** shown under the game name on Configuration. No client secret, access token or keystore is needed.
 
