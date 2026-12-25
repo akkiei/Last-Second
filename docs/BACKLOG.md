@@ -26,3 +26,32 @@ Google’s [rewarded ad guidance](https://admob.google.com/home/resources/best-p
 ## ADS-02 · Optional one-time purchase
 
 **Priority P2 · Deferred.** After validating ADS-01, evaluate a one-time purchase that grants the same single continue per run without watching an ad. Explain this exact benefit before checkout and support purchase restoration.
+
+## LEAD-01 · Decide the leaderboard for production
+
+**Priority P1 · Off in 0.13.0.** `leaderboardEnabled=false` in [gradle.properties](../gradle.properties) hides the World Leaderboard button and stops score submission. Google Play Games sign-in and the guest prompt stay on. The leaderboard code remains and can be restored with the flag.
+
+It was turned off for closed testing while choosing between Google's leaderboard and an app-owned one. Rankings also need Google sign-in, which adds review access and Data safety work. Score submission was not verified on a device.
+
+- [ ] Ask closed testers whether they want world rankings and whether needing Google sign-in for them would put them off.
+- [ ] Choose Google Play Games or an app-owned leaderboard (LEAD-02) before applying for production.
+- [ ] If Google Play Games is chosen, follow the release steps beside the flag in `gradle.properties` and the [setup guide](PLAY_GAMES.md).
+
+## LEAD-02 · App-owned leaderboard
+
+**Priority P2 · Deferred, not started.** Let players join worldwide Classic rankings with a nickname and no Google sign-in. This gives control over design and allows daily or weekly boards. It also makes the publisher responsible for a server, player data, cheating and nickname moderation.
+
+### Proposed approach
+
+Use Firebase Anonymous Authentication and Cloud Firestore behind the existing `ClassicBoard` interface. The [free Spark plan](https://firebase.google.com/pricing) needs no payment method and [allows](https://firebase.google.com/docs/firestore/quotas) 50,000 reads and 20,000 writes per day. Its pricing table does not offer Cloud Functions, so server code would need the paid Blaze plan. Firebase [API keys can be in public code](https://firebase.google.com/docs/projects/api-keys) when security rules and key restrictions are in place.
+
+### Implementation and acceptance checks
+
+- [ ] Add nickname entry, a rankings screen, and loading, empty, offline and error states. Never block or delay gameplay.
+- [ ] Write security rules so players change only their own entry, scores stay in valid ranges and an entry cannot be lowered. Test the rules with the Firebase emulator.
+- [ ] Decide how to handle faked scores. Rules cannot prove that a score was earned. Consider Play Integrity, server checks and manual removal.
+- [ ] Limit nickname length and characters and filter offensive names. Review Google's [user-generated content policy](https://support.google.com/googleplay/android-developer/answer/9876937), which requires accepted terms, reporting and blocking. It does not mention nicknames, so assume it applies.
+- [ ] Provide in-app and web deletion for leaderboard data. Google's [account deletion rules](https://support.google.com/googleplay/android-developer/answer/13327111) do not say whether anonymous accounts count.
+- [ ] Decide what happens after a reinstall or phone change. Without a linked account, players may lose access to their entry.
+- [ ] Update the privacy policy, Data safety form and content rating. Review the [Firebase data disclosure](https://firebase.google.com/docs/android/play-data-disclosure), which lists IP addresses and user IDs for Authentication.
+- [ ] Set usage alerts and page rankings so popular boards stay within the read limit.

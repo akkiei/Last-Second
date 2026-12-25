@@ -29,6 +29,14 @@ private val reduce = booleanPreferencesKey("reduce")
 
 private val recording = booleanPreferencesKey("record_playtests")
 private val slot = intPreferencesKey("tester_slot")
+private val promptRuns = intPreferencesKey("sign_in_prompt_runs")
+private val promptsShown = intPreferencesKey("sign_in_prompts_shown")
+
+private fun Preferences.promptSchedule() = PromptSchedule(this[promptRuns] ?: 0, this[promptsShown] ?: 0)
+private fun MutablePreferences.write(schedule: PromptSchedule) {
+    this[promptRuns] = schedule.runs
+    this[promptsShown] = schedule.shown
+}
 
 data class Settings(val best: Int = 0, val closest: Long? = null, val audio: Boolean = true,
                     val haptic: Boolean = true, val reduced: Boolean = false,
@@ -48,6 +56,12 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         .map { Settings(it[high] ?: 0, it[close], it[sound] ?: true, it[vibrate] ?: true, it[reduce] ?: false,
             it[recording] ?: (BuildConfig.BUILD_TYPE == "playtest"), it[slot] ?: 1) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
+
+    val signInPromptDue = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+        .map { it.promptSchedule().due }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun signInPromptShown() = save { it.write(it.promptSchedule().afterPrompt()) }
 
     fun preferences(s: Settings) = save {
         it[sound] = s.audio
@@ -244,10 +258,12 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         val game = engine ?: return
         // frame() can finish a timeout before calling update. Compare with the last published state.
         val old = screen.value?.result
+        val wasOver = screen.value?.phase == Phase.GAME_OVER
         game.action()
         with(game) {
             if (phase == Phase.INTRO || phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
             if (old == null && result != null) complete(game)
+            if (!wasOver && phase == Phase.GAME_OVER && !round.practice) save { it.write(it.promptSchedule().afterRun()) }
             if (!round.practice && dailyDay == null && old == null && result != null && (run.score > settings.value.best ||
                     (closestUs ?: Long.MAX_VALUE) < (settings.value.closest ?: Long.MAX_VALUE))) {
                 val score = run.score

@@ -1,6 +1,6 @@
 # Release preparation
 
-**Internal testing only.** The Gradle release output is unsigned. A separately signed candidate for internal testing is at `build/internal/Last-Second-0.12.0-8.aab` on the build machine. Verify any existing Play upload certificate before using it. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
+**Internal testing only.** The Gradle release output is unsigned. Sign it with `tools/sign-release.sh`, which writes to `build/internal/`. See the [Play Console answers](PLAY_CONSOLE.md). Verify any existing Play upload certificate before using it. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
 
 ## Naming
 
@@ -32,7 +32,7 @@ Take on the Daily Challenge
 
 Everyone gets the same ten rounds each day. You have three lives and one attempt, with three hard rounds at the end. Pause between rounds, pick up where you left off that day and share your score card with friends.
 
-Play offline without an account. Track your best score and closest stop, then see if you can shave off one more millisecond.
+Play offline without an account, or sign in with Google Play Games. Track your best score and closest stop, then see if you can shave off one more millisecond.
 
 ## Listing assets
 
@@ -43,7 +43,7 @@ Review the [512 px icon](store/icon.png), [1024 × 500 feature graphic](store/fe
 - Confirm the account and review [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en). For applicable personal accounts created after 13 November 2023, plan for at least 12 continuously opted-in testers over 14 days before applying for production access.
 - Current build targets API 36. Recheck [target API requirements](https://developer.android.com/google/play/requirements/target-sdk) at upload.
 - Complete [physical playtesting](TESTING.md), check release performance, review lint warnings, test TalkBack and finalize the launcher icon, 512 px store icon, 1024 × 500 feature graphic and actual screenshots.
-- Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. Optional playtest history stays on the device until manually exported. See [telemetry](TELEMETRY.md) for retention, fields and deletion. Standard builds use Google Play Games for profiles and Classic rankings. Verify the configured Android OAuth credentials, public leaderboard and SDK disclosures. Ads remain isolated to adsTest. Confirm backup behavior, publisher contact and support details before publishing a policy.
+- Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. Optional playtest history stays on the device until manually exported. See [telemetry](TELEMETRY.md) for retention, fields and deletion. Play Games sign-in is on and the leaderboard is off in 0.13.0. Verify the Android OAuth credentials and SDK disclosures. If the leaderboard is turned on, verify it too. Ads remain isolated to adsTest. Confirm backup behavior, publisher contact and support details before publishing a policy.
 - Complete content rating, audience, ads and Data safety forms. Prepare signing and protected key backup with the owner. Verify the signed build via internal testing. Obtain approval before publishing.
 
 ## Closed testing

@@ -1,6 +1,6 @@
 # Last Second
 
-Android timing game, build 0.12.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
+Android timing game, build 0.13.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
 
 Open **Challenges** to preview all 30 variations and practice immediately. A scored run unlocks stars and boss combinations. [Read the challenge guide](docs/CHALLENGES.md).
 
@@ -12,7 +12,7 @@ Open **Challenges** to preview all 30 variations and practice immediately. A sco
 | Sweet Spot | Hourglass | Round 10 boss |
 | ![Target](docs/expansion/sweet-spot.png) | ![Sand timer](docs/expansion/hourrun.png) | ![Chaos](docs/expansion/chaos.png) |
 
-**World Leaderboard** opens Google Play Games for public, all-time Classic rankings. Sign in from the leaderboard or Settings. You can still play offline. Local progress stays on this installation.
+**World Leaderboard** is off in 0.13.0. Set `leaderboardEnabled=true` in [gradle.properties](gradle.properties) to restore rankings. Google Play Games sign-in stays available in Settings. See [LEAD-01](docs/BACKLOG.md). The game works offline. Local progress stays on this installation.
 
 ## Playtest history
 

@@ -66,6 +66,7 @@ private fun LastSecond(model: PlayModel) {
     }
     val collection by model.progress.collectAsState()
     val loaded by model.loaded.collectAsState()
+    val signInPromptDue by model.signInPromptDue.collectAsState()
     val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     var library by rememberSaveable { mutableStateOf(false) }
     var stats by rememberSaveable { mutableStateOf(false) }
@@ -165,6 +166,8 @@ private fun LastSecond(model: PlayModel) {
             }
         }
     }
+    if (p == null && !menu && !dailyDialog)
+        SignInPrompt(signInPromptDue, board != null, model::signInPromptShown)
     if (dailyDialog && p == null) DailyDialog(today, savedDay, {
         dailyDialog = false
         model.startDaily()
@@ -183,6 +186,7 @@ private fun LastSecond(model: PlayModel) {
                     Toggle("Sound", settings.audio) { model.preferences(settings.copy(audio = it)) }
                     Toggle("Vibration", settings.haptic) { model.preferences(settings.copy(haptic = it)) }
                     Toggle("Reduce motion", settings.reduced) { model.preferences(settings.copy(reduced = it)) }
+                    if (p == null) PrivacyLink()
                 }
             }, confirmButton = { Button(onClick = ::close) { Text(if (p == null) "Done" else "Resume") } },
             dismissButton = { if (p != null) TextButton(onClick = { model.home(); menu = false }) { Text(if (p.dailyDay != null) "Save & exit" else "End run") } })
