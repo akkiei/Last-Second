@@ -13,7 +13,7 @@ Upload files are in [store/upload](store/upload). Menu names can vary between Pl
 | Full description | [full-description.txt](store/full-description.txt) |
 | App icon | `icon.png` |
 | Feature graphic | `feature.png` |
-| Phone screenshots | `1-home.jpg` to `6-practice.jpg`, in order |
+| Phone screenshots | Everything in `phone-screenshots`, in order. Do not include the icon or feature graphic. |
 | Type and category | Game, Arcade |
 | Contact email | A monitored address. It is shown publicly. |
 
