@@ -1,6 +1,6 @@
 # Release preparation
 
-**Internal testing only.** The release bundle is unsigned. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
+**Internal testing only.** The Gradle release output is unsigned. A separately signed candidate for internal testing is at `build/internal/Last-Second-0.12.0-8.aab` on the build machine. Verify any existing Play upload certificate before using it. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
 
 ## Naming
 
