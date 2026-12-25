@@ -71,7 +71,7 @@ class PosterArt(context: Context) {
         Canvas(it).apply { drawColor(GOLD); clock(256f,290f,190f) }
     }
 
-    fun feature() = createBitmap(1024,500).also {
+    fun feature() = createBitmap(1024, 500, hasAlpha = false).also {
         Canvas(it).apply {
             drawColor(GOLD)
             paint.color = 0xffff9a1a.toInt()

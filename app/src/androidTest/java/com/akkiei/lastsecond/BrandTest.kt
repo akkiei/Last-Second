@@ -22,7 +22,9 @@ class BrandTest {
             image.recycle()
         }
         export("icon", art.icon(), 512,512)
-        export("feature", art.feature(), 1024,500)
+        val feature = art.feature()
+        assertFalse(feature.hasAlpha())
+        export("feature", feature, 1024,500)
         val intent = shareIntent(context, CardScore(20812, 910, 6000, 10, 4, true))
         assertEquals(Intent.ACTION_SEND, intent.action)
         assertEquals("image/png", intent.type)

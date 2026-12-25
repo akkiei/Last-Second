@@ -10,13 +10,29 @@ Google Play lists [Last Second: Timing Game by TickLark](https://play.google.com
 
 **Short description**
 
-Tap before zero. Survive three lives, trick timers and your own nerves.
+Tap just before zero in 30 timing challenges with vanishing clocks and decoys.
 
 **Full description**
 
-How close can you get to zero? Tap anywhere to stop the countdown. Wait too long and you lose a life. Stop within the last 40 milliseconds to earn a Perfect, then chain Perfects for up to four times the points.
+Two seconds left. The digits disappear. Can you count down in your head and tap just before zero?
 
-Discover 30 timing challenges. Count in the dark, follow a spark or stop a falling clock before impact. Practice any challenge, earn up to 90 stars and take on double-point boss rounds. Try ten new rounds in the Daily Challenge and share your score. Play offline.
+Last Second is a one-tap arcade game where every millisecond counts. You start with three lives. Tap too early and you miss out on points. Tap too late and you lose a life.
+
+Can you land a Perfect?
+
+Stop the clock with less than 40 milliseconds to spare to earn a Perfect. Chain Perfects together for up to four times the points.
+
+Learn 30 ways the clock can trick you
+
+In Blackout, the numbers vanish. In Shell Game, the real timer swaps places with decoys. In Reverse, the clock counts up and you have to stop it just before 5.00. Then boss rounds combine two tricks for double points.
+
+Watch a demo and practice any challenge at your own pace. Take what you learned into Classic mode and earn up to 90 mastery stars.
+
+Take on the Daily Challenge
+
+Everyone gets the same ten rounds each day. You have three lives and one attempt, with three hard rounds at the end. Pause between rounds, pick up where you left off that day and share your score card with friends.
+
+Play offline without an account. Track your best score and closest stop, then see if you can shave off one more millisecond.
 
 ## Listing assets
 
