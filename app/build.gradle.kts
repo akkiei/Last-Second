@@ -3,13 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
 }
 
-val gamesProject = providers.gradleProperty("playGamesProjectId").orNull?.trim()
+val offlineOnly = providers.gradleProperty("offlineOnly").orNull?.toBooleanStrict() ?: false
+val gamesProject = if (offlineOnly) null else providers.gradleProperty("playGamesProjectId").orNull?.trim()
 if (gamesProject != null) {
     require(gamesProject.matches(Regex("[1-9][0-9]+"))) {
         "playGamesProjectId must be the numeric Play Games Services project ID"
     }
 }
-val classicBoard = providers.gradleProperty("classicLeaderboardId").orNull?.trim()
+val classicBoard = if (offlineOnly) null else providers.gradleProperty("classicLeaderboardId").orNull?.trim()
 if (classicBoard != null) {
     require(gamesProject != null && classicBoard.matches(Regex("[a-zA-Z0-9_-]+"))) {
         "Set playGamesProjectId and the Classic leaderboard resource ID from Play Console"
@@ -25,8 +26,8 @@ android {
         applicationId = "com.akkiei.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.11.2"
+        versionCode = 8
+        versionName = "0.12.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

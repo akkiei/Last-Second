@@ -1,6 +1,6 @@
-# Last Second privacy notice · draft for offline 0.11.0
+# Last Second privacy notice · draft for 0.12.0
 
-Last Second works offline without an account. The offline game has no advertising or analytics SDK. It stores settings, best scores, closest stops, challenge progress, recent challenges and the current Daily Challenge on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
+Last Second works offline without an account. The standard build includes Google Play Games Services for profile and ranking features. It contains no advertising SDK. It stores settings, best scores, closest stops, challenge progress, recent challenges and the current Daily Challenge on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
 
 ## Playtest history
 
@@ -20,6 +20,6 @@ Add the publisher's legal identity, contact address and effective date. Verify t
 
 ## Builds with Play Games Services
 
-The offline notice above applies to builds without a Play Games project ID. When configured, Play Games Services checks for an existing profile and handles sign-in and profile creation through Google. The app uses authentication status in Settings. It does not copy player IDs or names into scores, telemetry, exports or shared cards. Progress remains on the installation. Complete a separate SDK data review before distributing a connected build.
+In the standard build, Play Games Services checks for an existing profile and handles sign-in and profile creation through Google. The app uses authentication status in Settings. It does not copy player IDs or names into scores, telemetry, exports or shared cards. Progress remains on the installation. Complete a separate SDK data review before distributing a connected build.
 
 With the world leaderboard enabled, Last Second reads the Play Games player ID in memory to check that a Classic run belongs to the same profile from start to finish. The app submits eligible scores to Google Play Games under that profile. Google controls public display according to [gameplay visibility settings](https://developer.android.com/games/pgs/leaderboards). Local tester slots and playtest history are excluded. Clearing game storage does not delete a leaderboard entry held by Google.

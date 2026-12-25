@@ -1,6 +1,6 @@
 # Last Second
 
-Offline Android timing game, build 0.11.2. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
+Android timing game, build 0.12.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
 
 Open **Challenges** to preview all 30 variations and practice immediately. A scored run unlocks stars and boss combinations. [Read the challenge guide](docs/CHALLENGES.md).
 
@@ -11,6 +11,8 @@ Open **Challenges** to preview all 30 variations and practice immediately. A sco
 | ![Home](docs/store/home.png) | ![Collection](docs/store/collection.png) | ![Blackout demo](docs/store/blackout.png) |
 | Sweet Spot | Hourglass | Round 10 boss |
 | ![Target](docs/expansion/sweet-spot.png) | ![Sand timer](docs/expansion/hourrun.png) | ![Chaos](docs/expansion/chaos.png) |
+
+**World Leaderboard** opens Google Play Games for public, all-time Classic rankings. Sign in from the leaderboard or Settings. You can still play offline. Local progress stays on this installation.
 
 ## Playtest history
 
@@ -33,6 +35,6 @@ The adb commands assume a single running emulator. The playtest APK uses release
 
 [Example score card](docs/store/sample.png) · [Privacy draft](docs/PRIVACY.md) · [Ad testing and rollout](docs/BACKLOG.md)
 
-For Google sample ads only, build with `./gradlew :app:assembleAdsTest`. This installs separately under the suffix `.adstest`. Debug, playtest and release builds use the offline implementation.
+For Google sample ads only, build with `./gradlew :app:assembleAdsTest`. This installs separately under the suffix `.adstest`. Debug, playtest and release builds include Play Games and exclude ads. Add `-PofflineOnly=true` to omit Play Games.
 
-[Optional Google Play Games profile and world leaderboard setup](docs/PLAY_GAMES.md)
+[Google Play Games profile and world leaderboard setup](docs/PLAY_GAMES.md)

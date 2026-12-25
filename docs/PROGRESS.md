@@ -118,3 +118,10 @@ Changed the application ID and Kotlin namespace to `com.akkiei.lastsecond`. Veri
 ## Closed testing preparation
 
 Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group creation, Play Console configuration and release are pending.
+
+## 0.12.0 (8) · Play Games configuration
+
+- Enabled the supplied Play Games project and Classic leaderboard for debug, playtest and release. Verified both identifiers in the APK and bundle. The offline-only build omits the SDK and internet permission.
+- 35 unit tests and six Android tests passed, including simulated account and leaderboard flows. Debug lint reported zero errors and 11 warnings.
+- Installed and launched the playtest APK on the Nothing A001T under `com.akkiei.lastsecond`. The previous package remains installed separately. The installed checksum matched.
+- Live Google Play Games authentication returned `DEVELOPER_ERROR`. The phone reported the expected project ID, package and signing fingerprint. Verify the Android OAuth credential link and Play Games tester access before retrying. Live score submission and public rankings remain unverified.

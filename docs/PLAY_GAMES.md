@@ -1,6 +1,6 @@
 # Google Play Games profiles
 
-The optional [Play Games Services v2 integration](https://developer.android.com/games/pgs/android/android-signin) supports existing profiles and profile creation. Google handles the account flow. The game never asks for a password. Scores, Daily Challenge, mastery and tester slots stay local and are shared across accounts on this installation. Connecting a profile does not enable cloud saves.
+The optional [Play Games Services v2 integration](https://developer.android.com/games/pgs/android/android-signin) supports existing profiles and profile creation. Google handles the account flow. The game never asks for a password. Personal records, Daily Challenge, mastery and tester slots stay local and are shared across accounts on this installation. Connecting a profile does not enable cloud saves.
 
 ## Configure Last Second
 
@@ -11,13 +11,13 @@ The optional [Play Games Services v2 integration](https://developer.android.com/
 
 ## Enable and verify
 
-Set `PLAY_GAMES_ID` to that numeric ID in the shell and run
+The supplied project ID and Classic leaderboard ID are configured in [gradle.properties](../gradle.properties). Debug, playtest and release use them by default. The separate adsTest package is excluded.
 
 ```sh
-./gradlew -PplayGamesProjectId="$PLAY_GAMES_ID" :app:assemblePlaytest
+./gradlew :app:assemblePlaytest
 ```
 
-This Gradle property enables the SDK in debug, playtest and release for that invocation. The separate adsTest package is excluded. Omit the property to build offline without the SDK or the profile control.
+Use `./gradlew -PofflineOnly=true :app:assemblePlaytest` to omit the SDK and profile controls. Both commands write to the same output path.
 
 - With an existing profile, launch the game and check **Settings → Google Play Games** for signed-in status.
 - With no profile, verify that gameplay starts without a creation prompt. Choose **Sign in or create profile** from Settings. Cancel, retry and complete the Google flow.
@@ -30,15 +30,12 @@ The automated UI test uses a simulated response. A live account test requires th
 
 In [Grow users → Play Games Services → Setup and management → Leaderboards](https://developer.android.com/games/pgs/leaderboards), create **Classic high score** using integer points with zero decimal places and **Larger is better**. Allow a minimum score of zero. Use the [512 px stopwatch icon](store/icon.png), save as draft and copy its leaderboard resource ID. The numeric project ID and the leaderboard resource ID are distinct.
 
-With both IDs available, build using
-
-```sh
-./gradlew -PplayGamesProjectId="$PLAY_GAMES_ID" \
-  -PclassicLeaderboardId="$CLASSIC_BOARD_ID" :app:assemblePlaytest
-```
-
 The leaderboard button appears on Home only when both IDs are supplied. Guests can sign in from the dialog. **View rankings** opens the [Google Play Games leaderboard](https://developer.android.com/games/pgs/android/leaderboards) with the public collection and all-time period selected. Players who keep their gameplay private are excluded from the public list by Google.
 
 At Classic game over the app submits the run's points when the same Play Games identity is available at the start and end. Google keeps the highest score per profile. The app does not backfill device records or submit practice, Daily, abandoned or continued runs. If identity is unavailable, the game still works and keeps its usual local records. There is no app-managed upload queue. The SDK handles submitted scores. Client scores are not independently verified by a game server.
 
 Before rollout use two authorized public test profiles. Finish a Classic run on each and check ordering, then score lower and verify the higher entry remains. Also check private profile visibility, sign-out, offline mode, switching accounts mid-run and cancelling the native leaderboard.
+
+## Troubleshooting local sign-in
+
+If the device reports `DEVELOPER_ERROR`, check the Android credential in the game's **Configuration** page. Verify that the matching OAuth client is selected and saved in Play Games Services. For the locally installed APK, use the package and SHA-1 above. Confirm access under **Play Games Services → Testers** for the account chosen on the phone. Google advises allowing a couple of hours for new testers to gain access. See [Google's configuration troubleshooting](https://developer.android.com/games/pgs/console/setup).
