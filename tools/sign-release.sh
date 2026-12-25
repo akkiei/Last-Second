@@ -12,6 +12,9 @@ code=$(sed -nE 's/.*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
 target="$OUT_DIR/Last-Second-$version-$code.aab"
 if [ -e "$target" ]; then echo "$target already exists. Move it or raise the version code." >&2; exit 1; fi
 
+if grep -qE '^adsEnabled=true' gradle.properties && grep -qE '^adMob.*3940256099942544' gradle.properties; then
+    echo "Note: this build uses Google's sample ad IDs. It is for testing only, not production."
+fi
 ./gradlew -q :app:bundleRelease
 read -rsp "Upload keystore password: " STORE_PASS; echo
 export STORE_PASS

@@ -36,14 +36,14 @@ Play offline without an account, or sign in with Google Play Games. Track your b
 
 ## Listing assets
 
-Review the [512 px icon](store/icon.png), [1024 × 500 feature graphic](store/feature.png), [phone captures](store/) and [privacy draft](PRIVACY.md) against the [Play listing guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). The sample score card illustrates sharing. Exclude it from gameplay screenshots. BrandTest renders the artwork into the debug app cache under store. Only the separate adsTest variant includes advertising dependencies.
+Review the [512 px icon](store/icon.png), [1024 × 500 feature graphic](store/feature.png), [phone captures](store/) and [privacy draft](PRIVACY.md) against the [Play listing guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). The sample score card illustrates sharing. Exclude it from gameplay screenshots. BrandTest renders the artwork into the debug app cache under store. Release builds include advertising dependencies when `adsEnabled=true`.
 
 ## Release checks
 
 - Confirm the account and review [Google Play testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en). For applicable personal accounts created after 13 November 2023, plan for at least 12 continuously opted-in testers over 14 days before applying for production access.
 - Current build targets API 36. Recheck [target API requirements](https://developer.android.com/google/play/requirements/target-sdk) at upload.
 - Complete [physical playtesting](TESTING.md), check release performance, review lint warnings, test TalkBack and finalize the launcher icon, 512 px store icon, 1024 × 500 feature graphic and actual screenshots.
-- Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. Optional playtest history stays on the device until manually exported. See [telemetry](TELEMETRY.md) for retention, fields and deletion. Play Games sign-in is on and the leaderboard is off in 0.13.0. Verify the Android OAuth credentials and SDK disclosures. If the leaderboard is turned on, verify it too. Ads remain isolated to adsTest. Confirm backup behavior, publisher contact and support details before publishing a policy.
+- Review asset rights, Android backup settings and data flows. Draft privacy summary: Scores, closest stop and preferences are saved in local app storage. Optional playtest history stays on the device until manually exported. See [telemetry](TELEMETRY.md) for retention, fields and deletion. Play Games sign-in is on and the leaderboard is off in 0.13.0. Verify the Android OAuth credentials and SDK disclosures. If the leaderboard is turned on, verify it too. From 0.14.0 rewarded ads are included with Google sample IDs. Replace them before production. Confirm backup behavior, publisher contact and support details before publishing a policy.
 - Complete content rating, audience, ads and Data safety forms. Prepare signing and protected key backup with the owner. Verify the signed build via internal testing. Obtain approval before publishing.
 
 ## Closed testing

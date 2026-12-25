@@ -1,8 +1,8 @@
-# Last Second privacy implementation notes · 0.13.0
+# Last Second privacy implementation notes · 0.14.0
 
 The public policy is [privacy.html](privacy.html), linked from Settings. Update both files when data handling changes. The internal adsTest package is not covered by the public policy.
 
-Last Second works offline without an account. The standard build includes Google Play Games Services for optional sign-in. It contains no advertising SDK. The leaderboard is off in 0.13.0. It stores settings, best scores, closest stops, challenge progress, recent challenges, the current Daily Challenge and sign-in prompt counts on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
+Last Second works offline without an account. The standard build includes Google Play Games Services for optional sign-in. From 0.14.0 it also includes AdMob rewarded ads and Google's consent SDK when `adsEnabled=true`. The leaderboard is off. It stores settings, best scores, closest stops, challenge progress, recent challenges, the current Daily Challenge and sign-in prompt counts on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
 
 ## Playtest history
 

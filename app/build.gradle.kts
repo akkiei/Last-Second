@@ -19,6 +19,20 @@ if (classicBoard != null) {
 }
 val gamesBuilds = listOf("debug", "playtest", "release")
 
+val sampleAdMobApp = "ca-app-pub-3940256099942544~3347511713"
+val sampleRewardedAd = "ca-app-pub-3940256099942544/5224354917"
+val adsEnabled = !offlineOnly && (providers.gradleProperty("adsEnabled").orNull?.toBooleanStrict() ?: false)
+val adMobApp = providers.gradleProperty("adMobAppId").orNull?.trim() ?: sampleAdMobApp
+val rewardedAd = providers.gradleProperty("adMobRewardedId").orNull?.trim() ?: sampleRewardedAd
+if (adsEnabled) {
+    require(adMobApp.matches(Regex("ca-app-pub-[0-9]{16}~[0-9]+"))) { "adMobAppId must be an AdMob app ID (contains ~)" }
+    require(rewardedAd.matches(Regex("ca-app-pub-[0-9]{16}/[0-9]+"))) { "adMobRewardedId must be an ad unit ID (contains /)" }
+    require((adMobApp == sampleAdMobApp) == (rewardedAd == sampleRewardedAd)) {
+        "Set both adMobAppId and adMobRewardedId, or use both Google sample IDs"
+    }
+}
+val adsBuilds = if (adsEnabled) gamesBuilds + "adsTest" else listOf("adsTest")
+
 android {
     namespace = "com.akkiei.lastsecond"
     compileSdk = 36
@@ -27,8 +41,8 @@ android {
         applicationId = "com.akkiei.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.13.0"
+        versionCode = 10
+        versionName = "0.14.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -45,7 +59,6 @@ android {
     }
     for (variant in gamesBuilds) {
         val sources = sourceSets.getByName(variant)
-        sources.kotlin.directories.add("src/offline/java")
         if (gamesProject != null) {
             sources.kotlin.directories.add("src/playGames/java")
             buildTypes.getByName(variant).buildConfigField("String", "CLASSIC_BOARD_ID", "\"${classicBoard.orEmpty()}\"")
@@ -56,10 +69,30 @@ android {
         }
     }
     sourceSets.getByName("adsTest").kotlin.directories.add("src/noGames/java")
+    for (variant in gamesBuilds + "adsTest") {
+        val hasAds = variant in adsBuilds
+        val live = hasAds && variant != "adsTest"
+        sourceSets.getByName(variant).kotlin.directories.add(if (hasAds) "src/ads/java" else "src/offline/java")
+        buildTypes.getByName(variant) {
+            buildConfigField("boolean", "ADS_ENABLED", hasAds.toString())
+            if (hasAds) {
+                buildConfigField("String", "REWARDED_AD_ID", "\"${if (live) rewardedAd else sampleRewardedAd}\"")
+                manifestPlaceholders["adMobAppId"] = if (live) adMobApp else sampleAdMobApp
+            }
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true
         resValues = true
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType in adsBuilds) {
+            variant.sources.manifests.addStaticManifestFile("src/ads/AndroidManifest.xml")
+        }
     }
 }
 
@@ -69,8 +102,10 @@ dependencies {
             add("${variant}Implementation", "com.google.android.gms:play-services-games-v2:22.1.0")
         }
     }
-    "adsTestImplementation"("com.google.android.gms:play-services-ads:25.6.0")
-    "adsTestImplementation"("com.google.android.ump:user-messaging-platform:4.0.0")
+    for (variant in adsBuilds) {
+        add("${variant}Implementation", "com.google.android.gms:play-services-ads:25.6.0")
+        add("${variant}Implementation", "com.google.android.ump:user-messaging-platform:4.0.0")
+    }
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")

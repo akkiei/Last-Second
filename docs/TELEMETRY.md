@@ -43,4 +43,4 @@ Version 0.10.0 uses the standalone challenge name or a BOSS_ identifier in the c
 
 ## Comparing 0.11.0
 
-Daily Challenge and practice do not contribute to classic difficulty stats. In adsTest, challenge keys after a rewarded continue have the prefix `CONTINUED_`. Compare ordinary runs separately. For Blackout, compare early stops, losses and Good+ by build, difficulty and tester. The new counted demonstration is only visible in lessons. Include first encounters for the clearest comparison.
+Daily Challenge and practice do not contribute to classic difficulty stats. In builds with ads, challenge keys after a rewarded continue have the prefix `CONTINUED_`. Compare ordinary runs separately. For Blackout, compare early stops, losses and Good+ by build, difficulty and tester. The new counted demonstration is only visible in lessons. Include first encounters for the clearest comparison.

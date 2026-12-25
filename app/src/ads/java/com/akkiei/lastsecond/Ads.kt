@@ -8,8 +8,6 @@ import com.google.android.gms.ads.rewarded.*
 import com.google.android.ump.*
 import kotlinx.coroutines.*
 
-private const val SAMPLE_REWARD = "ca-app-pub-3940256099942544/5224354917"
-
 @Composable
 fun rewardActions(): RewardActions {
     val activity = androidx.activity.compose.LocalActivity.current ?: return RewardActions()
@@ -28,7 +26,7 @@ fun rewardActions(): RewardActions {
         scope.launch {
             withContext(Dispatchers.IO) { MobileAds.initialize(activity.applicationContext) {} }
             if (!info.canRequestAds() || request != generation) return@launch
-            RewardedAd.load(activity,SAMPLE_REWARD,AdRequest.Builder().build(),object : RewardedAdLoadCallback() {
+            RewardedAd.load(activity,BuildConfig.REWARDED_AD_ID,AdRequest.Builder().build(),object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(value: RewardedAd) {
                     if (request == generation && info.canRequestAds()) {
                         loadedAt = SystemClock.elapsedRealtime()
@@ -36,7 +34,7 @@ fun rewardActions(): RewardActions {
                     }
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    android.util.Log.i("RewardTest","No test ad available, code ${error.code}")
+                    android.util.Log.i("RewardedAd","No ad available, code ${error.code}")
                 }
             })
         }

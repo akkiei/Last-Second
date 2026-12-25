@@ -302,7 +302,7 @@ private fun Summary(p: Play, start: () -> Unit, home: () -> Unit,
         ShareScore(CardScore(p.day,p.run.score,p.closest,p.round.number,p.perfects,p.dailyDay != null,p.continued))
         TextButton(home) { Label("HOME", 20, color = ink) }
     }
-    if (p.canContinue && p.round.number > 5 && BuildConfig.BUILD_TYPE == "adsTest") {
+    if (p.canContinue && p.round.number > 5 && BuildConfig.ADS_ENABLED) {
         Box(Modifier.height(56.dp)) {
             if (offer != null) OutlinedButton({ offer(grant) },border=BorderStroke(2.dp,ink)) {
                 Label("WATCH AD FOR 1 EXTRA LIFE",17,color=ink)
