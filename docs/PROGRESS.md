@@ -133,17 +133,24 @@ Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group crea
 - Play Games sign-in works on the Nothing A001T after adding an Android credential for the debug certificate. A Play-installed build and live score submission remain unverified.
 - 37 unit tests and eight Android tests passed. Release lint and bundle build succeeded. The signing script was tested with a throwaway key and the result passed bundletool validation.
 
-## Release checklist · 0.13.0 (9)
+## 0.14.0 (10) · Optional rewarded ad
+
+- Added `adsEnabled=true` to include the optional rewarded continue in debug, playtest and release alongside Play Games sign-in. It uses Google's sample ad IDs.
+- A run continued with an ad counts once toward the guest sign-in prompt.
+- Unit tests, release lint, the release bundle and eight Android tests passed. On an emulator, a sample ad after round six gave one life in round seven, with no second offer.
+- Not verified: consent form in regions that require it, a physical phone, and live ad units.
+
+## Release checklist · 0.14.0 (10)
 
 | Step | Status |
 | --- | --- |
 | 1. Play Games sign-in | Working for local builds. Verify on a Play install. |
 | 2. Worldwide leaderboard | Off for this release. See LEAD-01 in the backlog. |
 | 3. Store listing | Files in `docs/store/upload`. Console entry pending. |
-| 4. Privacy policy | Page written. GitHub Pages hosting pending. |
+| 4. Privacy policy | Live on GitHub Pages. The AdMob update goes live after merging. |
 | 5. Data safety and content rating | [Answers prepared](PLAY_CONSOLE.md). Console forms pending. |
 | 6. Signed release bundle | Run `tools/sign-release.sh`. The 0.12.0 bundle lacks the privacy link and sign-in prompt. Upload key backup pending. |
 | 7. Closed testing | [Group and track setup](CLOSED_TESTING.md) pending. |
-| 8. Production AdMob | Deferred. Test ads remain isolated. |
+| 8. Production AdMob | Sample ads are in the build. AdMob account, own IDs and consent message pending. |
 | 9. Tester feedback | Closed test pending. |
 | 10. Production access | Pending testing and owner approval. |

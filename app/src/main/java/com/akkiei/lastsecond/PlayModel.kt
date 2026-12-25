@@ -263,7 +263,7 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         with(game) {
             if (phase == Phase.INTRO || phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
             if (old == null && result != null) complete(game)
-            if (!wasOver && phase == Phase.GAME_OVER && !round.practice) save { it.write(it.promptSchedule().afterRun()) }
+            if (!wasOver && phase == Phase.GAME_OVER && !round.practice && !continued) save { it.write(it.promptSchedule().afterRun()) }
             if (!round.practice && dailyDay == null && old == null && result != null && (run.score > settings.value.best ||
                     (closestUs ?: Long.MAX_VALUE) < (settings.value.closest ?: Long.MAX_VALUE))) {
                 val score = run.score
