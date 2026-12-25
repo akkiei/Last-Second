@@ -35,4 +35,4 @@ The adb commands assume a single running emulator. The playtest APK uses release
 
 For Google sample ads only, build with `./gradlew :app:assembleAdsTest`. This installs separately under the suffix `.adstest`. Debug, playtest and release builds use the offline implementation.
 
-[Optional Google Play Games profile setup](docs/PLAY_GAMES.md)
+[Optional Google Play Games profile and world leaderboard setup](docs/PLAY_GAMES.md)

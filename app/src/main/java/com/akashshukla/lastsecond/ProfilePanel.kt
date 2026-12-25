@@ -43,7 +43,7 @@ internal fun ProfilePanel(session: ProfileSession) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Google Play Games", fontFamily = barlow, fontSize = 20.sp)
         when (session.status) {
-            ProfileStatus.CONNECTED -> Text("Signed in. Progress stays on this device.")
+            ProfileStatus.CONNECTED -> Text("Signed in to Google Play Games.")
             ProfileStatus.CHECKING -> Text("Checking profile…")
             ProfileStatus.CONNECTING -> Text("Signing in…")
             else -> {

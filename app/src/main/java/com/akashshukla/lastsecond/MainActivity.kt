@@ -59,6 +59,11 @@ private fun LastSecond(model: PlayModel) {
     var dailyDialog by rememberSaveable { mutableStateOf(false) }
     var today by remember { mutableLongStateOf(LocalDate.now().toEpochDay()) }
     val ads = rewardActions()
+    val board = rememberClassicBoard()
+    val startClassic = { model.start(board) }
+    LaunchedEffect(p?.serial, p?.phase == Phase.GAME_OVER) {
+        if (board != null && p?.phase == Phase.GAME_OVER) model.finishRankedRun(board, p)
+    }
     val collection by model.progress.collectAsState()
     val loaded by model.loaded.collectAsState()
     val grid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
@@ -148,14 +153,14 @@ private fun LastSecond(model: PlayModel) {
             if (p?.phase == Phase.RESULT && p.result?.rating == Rating.PERFECT)
                 Rays(p.run.combo, settings.reduced)
             when (p?.phase) {
-                null -> Home(settings, model::start, { menu = true }, { stats = true }, collection,
+                null -> Home(settings, startClassic, board, { menu = true }, { stats = true }, collection,
                     { library = true }, savedDay?.takeIf { it.day == today }) {
                     today = LocalDate.now().toEpochDay()
                     dailyDialog = true
                 }
                 Phase.INTRO, Phase.READY, Phase.RUNNING -> Countdown(p, model, settings)
                 Phase.RESULT -> Outcome(p, settings, model::next, model::home)
-                Phase.GAME_OVER -> Summary(p, model::start, model::home,
+                Phase.GAME_OVER -> Summary(p, startClassic, model::home,
                     ads.offer.takeIf { p.canContinue && p.round.number > 5 }) { model.rewarded(p.serial) }
             }
         }
@@ -173,7 +178,7 @@ private fun LastSecond(model: PlayModel) {
             title = { Text(if (p == null) "SETTINGS" else "PAUSED", fontFamily = anton, fontSize = 34.sp) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    if (p == null) GamesAccount()
+                    if (p == null) rememberGamesProfile()?.let { ProfilePanel(it) }
                     ads.privacy?.let { TextButton(it) { Text("Ad privacy options") } }
                     Toggle("Sound", settings.audio) { model.preferences(settings.copy(audio = it)) }
                     Toggle("Vibration", settings.haptic) { model.preferences(settings.copy(haptic = it)) }
@@ -209,7 +214,7 @@ fun Poster(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun ButtonGlyph(resource: Int, size: Int = 23) {
+internal fun ButtonGlyph(resource: Int, size: Int = 23) {
     Icon(painterResource(resource), contentDescription = null,
         modifier = Modifier.size((size * LocalScale.current).dp))
     Spacer(Modifier.width((8 * LocalScale.current).dp))
@@ -231,7 +236,7 @@ fun precision(us: Long?) = when {
 }
 
 @Composable
-private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, stats: () -> Unit, collection: CollectionState, library: () -> Unit,
+private fun Home(settings: Settings, start: () -> Unit, board: ClassicBoard?, options: () -> Unit, stats: () -> Unit, collection: CollectionState, library: () -> Unit,
                  saved: DailyProgress?, daily: () -> Unit) = Poster {
     Box {
         Label("LAST\nSECOND", 80, Modifier.offset(y = 5.dp).rotate(-6f).clearAndSetSemantics {}, true, Color(0xffff8c13))
@@ -258,6 +263,7 @@ private fun Home(settings: Settings, start: () -> Unit, options: () -> Unit, sta
         ButtonGlyph(R.drawable.ic_challenges)
         Label("CHALLENGES   ${collection.discovered}/30    ★ ${collection.stars}",19,color=ink)
     }
+    if (board != null) LeaderboardButton(board)
     Label("BEST  ${settings.best}     •     CLOSEST  ${precision(settings.closest)}", 21)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(stats) {

@@ -194,7 +194,16 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
-    fun start() {
+    private var rankedRun: RankedRun? = null
+
+    internal fun finishRankedRun(board: ClassicBoard, play: Play) {
+        if (play.serial != serial) return
+        rankedRun?.finish(board, play)
+        rankedRun = null
+    }
+
+    internal fun start(board: ClassicBoard? = null) {
+        rankedRun = board?.let { RankedRun(it) }
         serial++
         runDay = java.time.LocalDate.now().toEpochDay()
         recorder = settings.value.let { if (it.logging) Recorder(it.player) else null }
@@ -206,6 +215,7 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun home() {
+        rankedRun = null
         engine?.let { if (it.result == null) record(it) }
         recorder = null
         engine = null

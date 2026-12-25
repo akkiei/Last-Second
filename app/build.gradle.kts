@@ -9,6 +9,12 @@ if (gamesProject != null) {
         "playGamesProjectId must be the numeric Play Games Services project ID"
     }
 }
+val classicBoard = providers.gradleProperty("classicLeaderboardId").orNull?.trim()
+if (classicBoard != null) {
+    require(gamesProject != null && classicBoard.matches(Regex("[a-zA-Z0-9_-]+"))) {
+        "Set playGamesProjectId and the Classic leaderboard resource ID from Play Console"
+    }
+}
 val gamesBuilds = listOf("debug", "playtest", "release")
 
 android {
@@ -40,6 +46,7 @@ android {
         sources.kotlin.directories.add("src/offline/java")
         if (gamesProject != null) {
             sources.kotlin.directories.add("src/playGames/java")
+            buildTypes.getByName(variant).buildConfigField("String", "CLASSIC_BOARD_ID", "\"${classicBoard.orEmpty()}\"")
             sources.manifest.srcFile("src/playGames/AndroidManifest.xml")
             buildTypes.getByName(variant).resValue("string", "game_services_project_id", gamesProject)
         } else {

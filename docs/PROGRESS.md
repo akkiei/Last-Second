@@ -104,3 +104,9 @@ Added original vector icons beside the Home labels for Play, Daily Challenge, Ch
 - Implemented Play Games Services v2 profile access in Home → Settings. A configured build checks existing authentication. Profile creation requires an explicit tap. Offline play stays available and local scores remain separate from Google identity.
 - Compiled the configured APK and bundle with a temporary build-only numeric ID. Inspected the manifest and rebuilt the default variants without Google Play Games. No placeholder build was installed.
 - 32 unit tests and six Android tests passed. The profile UI test uses simulated cancellation and retry. Real authentication requires the [console setup](PLAY_GAMES.md), an Android credential and an authorized test account. The phone remains on 0.11.1.
+
+## World leaderboard · awaiting console IDs
+
+- Added a World Leaderboard button for configured builds. The dialog offers Play Games sign-in and opens the native public, all-time Classic standings. Public visibility follows each player's sharing settings.
+- Only completed Classic runs with matching player IDs at both ends qualify. No device record backfill, Daily Challenge, practice or continued runs.
+- Verified score eligibility, account switching, sign-in retries and leaderboard open failure with simulated responses. Live ranking needs the [Play Games project and Classic leaderboard IDs](PLAY_GAMES.md#world-leaderboard) plus two authorized public testers. The offline phone build remains unchanged.

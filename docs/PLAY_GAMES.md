@@ -25,3 +25,20 @@ This Gradle property enables the SDK in debug, playtest and release for that inv
 - Before distributing a configured build, review SDK data handling, update the privacy notice and Data safety answers, and verify credentials on an internal Play track.
 
 The automated UI test uses a simulated response. A live account test requires the configured project and an authorized tester.
+
+## World leaderboard
+
+In [Grow users → Play Games Services → Setup and management → Leaderboards](https://developer.android.com/games/pgs/leaderboards), create **Classic high score** using integer points with zero decimal places and **Larger is better**. Allow a minimum score of zero. Use the [512 px stopwatch icon](store/icon.png), save as draft and copy its leaderboard resource ID. The numeric project ID and the leaderboard resource ID are distinct.
+
+With both IDs available, build using
+
+```sh
+./gradlew -PplayGamesProjectId="$PLAY_GAMES_ID" \
+  -PclassicLeaderboardId="$CLASSIC_BOARD_ID" :app:assemblePlaytest
+```
+
+The leaderboard button appears on Home only when both IDs are supplied. Guests can sign in from the dialog. **View rankings** opens the [Google Play Games leaderboard](https://developer.android.com/games/pgs/android/leaderboards) with the public collection and all-time period selected. Players who keep their gameplay private are excluded from the public list by Google.
+
+At Classic game over the app submits the run's points when the same Play Games identity is available at the start and end. Google keeps the highest score per profile. The app does not backfill device records or submit practice, Daily, abandoned or continued runs. If identity is unavailable, the game still works and keeps its usual local records. There is no app-managed upload queue. The SDK handles submitted scores. Client scores are not independently verified by a game server.
+
+Before rollout use two authorized public test profiles. Finish a Classic run on each and check ordering, then score lower and verify the higher entry remains. Also check private profile visibility, sign-out, offline mode, switching accounts mid-run and cancelling the native leaderboard.

@@ -15,8 +15,8 @@ class GamesApplication : Application() {
 }
 
 @Composable
-fun GamesAccount() {
-    val activity = LocalActivity.current ?: return
+internal fun rememberGamesProfile(): ProfileSession? {
+    val activity = LocalActivity.current ?: return null
     val client = remember(activity) { PlayGames.getGamesSignInClient(activity) }
     val session = remember(client) {
         ProfileSession { interactive, finish ->
@@ -30,5 +30,5 @@ fun GamesAccount() {
         session.check()
         onPauseOrDispose { }
     }
-    ProfilePanel(session)
+    return session
 }

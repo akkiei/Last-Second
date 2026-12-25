@@ -32,16 +32,32 @@ class ProfilePanelTest {
             while (!node.isClickable) node = checkNotNull(node.parent)
             assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         }
+        var opens = 0
+        val board = object : ClassicBoard {
+            override fun player(reply: (String?) -> Unit) = reply(null)
+            override fun submit(points: Long) = error("Viewing rankings must not submit a score")
+            override suspend fun open() = ++opens == 2
+        }
         var attempts = 0
         val session = ProfileSession { interactive, finish -> finish(interactive && ++attempts == 2) }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity {
                 session.check()
-                it.setContent { MaterialTheme { ProfilePanel(session) } }
+                it.setContent {
+                    MaterialTheme {
+                        LeaderboardButton(board) { session }
+                    }
+                }
             }
+            press("WORLD LEADERBOARD")
             press("Sign in or create profile")
             press("Try again")
-            find("Signed in. Progress stays on this device.")
+            find("Signed in to Google Play Games.")
+            press("View rankings")
+            find("Couldn’t open rankings. Check your connection and sign-in, then retry.")
+            press("View rankings")
+            find("WORLD LEADERBOARD")
+            assertTrue(opens == 2)
         }
     }
 }
