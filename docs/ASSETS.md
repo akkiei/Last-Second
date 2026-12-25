@@ -9,7 +9,7 @@
 
 Both font files are unmodified and bundled in app/src/main/res/font. Their SIL Open Font License 1.1 notices are packaged under [assets/licenses](../app/src/main/assets/licenses). Keep the notices when distributing the fonts. No runtime font downloads or external sprite packs.
 
-The concept board is illustrative. Round 4 in actual play introduces Blackout. See [playable build captures](play/).
+The concept board is illustrative. A fresh classic run introduces Blackout in round three. See [playable build captures](play/).
 
 ## Feedback
 

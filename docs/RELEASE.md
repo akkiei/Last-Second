@@ -16,7 +16,11 @@ Tap before zero. Survive three lives, trick timers and your own nerves.
 
 How close can you get to zero? Tap anywhere to stop the countdown. Wait too long and you lose a life. Stop within the last 40 milliseconds to earn a Perfect, then chain Perfects for up to four times the points.
 
-Discover 30 timing challenges. Count in the dark, follow a spark or stop a falling clock before impact. Practice any challenge, earn up to 90 stars and take on double-point boss rounds. Play offline.
+Discover 30 timing challenges. Count in the dark, follow a spark or stop a falling clock before impact. Practice any challenge, earn up to 90 stars and take on double-point boss rounds. Try ten new rounds in the Daily Challenge and share your score. Play offline.
+
+## Listing assets
+
+Review the [512 px icon](store/icon.png), [1024 × 500 feature graphic](store/feature.png), [phone captures](store/) and [privacy draft](PRIVACY.md) against the [Play listing guidance](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). The sample score card illustrates sharing. Exclude it from gameplay screenshots. BrandTest renders the artwork into the debug app cache under store. Only the separate adsTest variant includes advertising dependencies.
 
 ## Release checks
 

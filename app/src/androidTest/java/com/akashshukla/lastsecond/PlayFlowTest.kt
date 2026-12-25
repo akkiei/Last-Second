@@ -2,11 +2,11 @@ package com.akashshukla.lastsecond
 
 import android.os.SystemClock
 import android.view.MotionEvent
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.akashshukla.lastsecond.game.Phase
 import com.akashshukla.lastsecond.game.Rating
 import kotlinx.coroutines.flow.first
@@ -22,27 +22,34 @@ class PlayFlowTest {
         withTimeout(9000) { checkNotNull(play.first { it?.phase == phase }) }
     }
 
-    private fun withRun(test: (ActivityScenario<MainActivity>, PlayModel) -> Unit) {
+    private fun withRun(test: (ActivityScenario<MainActivity>, PlayModel, MainActivity) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var activity: MainActivity
             lateinit var game: PlayModel
             scenario.onActivity {
+                activity = it
                 game = ViewModelProvider(it)[PlayModel::class.java]
                 game.start()
             }
+            // An animating countdown can keep the UI busy until the timeout.
             game.awaitPhase(Phase.RUNNING)
-            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-            test(scenario, game)
+            test(scenario, game, activity)
         }
     }
 
-    @Test fun touchDeliveryDelayDoesNotChangeStopTime() = withRun { scenario, game ->
+    @Test fun touchDeliveryDelayDoesNotChangeStopTime() = withRun { _, game, activity ->
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
         // Replay the original finger-down time through the actual Compose input handler.
         SystemClock.sleep(300)
-        val down = SystemClock.uptimeMillis()
+        var down = 0L
         var visible = 0L
-        scenario.onActivity { visible = game.time.longValue }
+        instrumentation.runOnMainSync {
+            assertEquals(Phase.RUNNING, game.play.value?.phase)
+            down = SystemClock.uptimeMillis()
+            visible = game.time.longValue
+        }
         SystemClock.sleep(450)
-        scenario.onActivity { activity ->
+        instrumentation.runOnMainSync {
             for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
                 val event = MotionEvent.obtain(down, down, action, 150f, 300f, 0)
                 try { activity.dispatchTouchEvent(event) } finally { event.recycle() }
@@ -52,7 +59,7 @@ class PlayFlowTest {
         assertTrue("Visible $visible, stopped $stopped", kotlin.math.abs(visible - stopped) < 200_000)
     }
 
-    @Test fun recreationRestartsSameRoundAndTimeoutWaitsForNext() = withRun { scenario, game ->
+    @Test fun recreationRestartsSameRoundAndTimeoutWaitsForNext() = withRun { scenario, game, _ ->
         val initial = game.play.value!!
         scenario.moveToState(Lifecycle.State.CREATED)
         SystemClock.sleep(5500)

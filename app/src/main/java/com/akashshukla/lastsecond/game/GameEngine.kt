@@ -8,21 +8,28 @@ data class Result(val remainingUs: Long?, val rating: Rating, val points: Int)
 /** Single-threaded. All timestamps are uptime milliseconds. */
 class GameEngine(
     readyAtMs: Long,
+    checkpoint: DailyProgress? = null,
     private val pick: (Round?) -> Round = RoundPicker()::next
 ) {
+    val dailyDay = checkpoint?.day
+    var continued = false
+        private set
+    val canContinue get() = phase == Phase.GAME_OVER && !continued && dailyDay == null && !round.practice
+    val finalDailyRound get() = dailyDay != null && round.number == DAILY_LENGTH
+
     var round = pick(null)
         private set
     var phase = if (round.introduction) Phase.INTRO else Phase.READY
         private set
-    var run = Run()
+    var run = checkpoint?.run ?: Run()
         private set
     var result: Result? = null
         private set
-    var perfects = 0
+    var perfects = checkpoint?.perfects ?: 0
         private set
-    var bestCombo = 0
+    var bestCombo = checkpoint?.bestCombo ?: 0
         private set
-    var closestUs: Long? = null
+    var closestUs: Long? = checkpoint?.closestUs
         private set
 
     var tapElapsedMs: Long? = null
@@ -71,7 +78,7 @@ class GameEngine(
         }
     }
 
-    private fun needsNextButton() = round.practice || (result?.rating == Rating.LATE && run.lives > 0)
+    private fun needsNextButton() = round.practice || (result?.rating == Rating.LATE && run.lives > 0 && !finalDailyRound)
 
     fun nextButton(nowMs: Long) {
         if (phase == Phase.RESULT && needsNextButton() && nowMs - phaseStart >= 400) advance(nowMs)
@@ -93,9 +100,21 @@ class GameEngine(
         enter(Phase.RESULT, nowMs)
     }
 
+    fun revive(nowMs: Long) {
+        if (!canContinue) return
+        continued = true
+        run = run.copy(lives = 1, combo = 0)
+        advance(nowMs)
+    }
+
+    fun checkpoint(): DailyProgress {
+        check(result != null)
+        return DailyProgress(checkNotNull(dailyDay), round.number, run, perfects, bestCombo, closestUs)
+    }
+
     private fun advance(nowMs: Long) {
         if (round.practice) run = Run()
-        if (run.lives == 0) return enter(Phase.GAME_OVER, nowMs)
+        if (run.lives == 0 || finalDailyRound) return enter(Phase.GAME_OVER, nowMs)
         round = pick(round)
         result = null
         tapElapsedMs = null

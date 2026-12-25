@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 private val Context.store by preferencesDataStore("records")
+private val dailyKey = stringPreferencesKey("daily_v1")
 private val high = intPreferencesKey("high")
 private val close = longPreferencesKey("close")
 private val sound = booleanPreferencesKey("sound")
@@ -35,7 +36,11 @@ data class Settings(val best: Int = 0, val closest: Long? = null, val audio: Boo
 
 data class Play(val round: Round, val phase: Phase, val run: Run, val result: Result?,
                 val perfects: Int, val combo: Int, val closest: Long?, val record: Boolean,
-                val discoveries: List<Trick> = emptyList(), val stars: Int = 0)
+                val discoveries: List<Trick> = emptyList(), val stars: Int = 0, val dailyDay: Long? = null,
+                val canContinue: Boolean = false, val continued: Boolean = false,
+                val day: Long = 0, val serial: Long = 0) {
+    val lastDaily get() = dailyDay != null && round.number == DAILY_LENGTH
+}
 
 class PlayModel(app: Application) : AndroidViewModel(app) {
     private val store = app.store
@@ -102,6 +107,31 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private var serial = 0L
+    private var runDay = java.time.LocalDate.now().toEpochDay()
+    private val calendar = MutableStateFlow<DailyProgress?>(null)
+    val daily = calendar.asStateFlow()
+
+    fun startDaily() {
+        val today = java.time.LocalDate.now().toEpochDay()
+        val previous = calendar.value
+        if (engine != null || !loaded.value || (previous != null && previous.day > today)) return
+        val attempt = previous?.takeIf { it.day == today } ?: DailyProgress(today)
+        if (attempt.finished) return
+        calendar.value = attempt
+        save { it[dailyKey] = attempt.encode() }
+        serial++
+        runDay = today
+        recorder = null
+        discoveries.clear()
+        engine = dailyEngine(uptimeMillis(), attempt)
+        update {}
+    }
+
+    fun rewarded(runSerial: Long) {
+        if (serial == runSerial) update { revive(uptimeMillis()) }
+    }
+
     private val collection = MutableStateFlow(CollectionState())
     val progress = collection.asStateFlow()
     private var deck = RoundPicker()
@@ -110,14 +140,22 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            collection.value = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-                .first().progress()
+            val saved = store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+                .first()
+            collection.value = saved.progress()
+            calendar.value = DailyProgress.decode(saved[dailyKey])
             loaded.value = true
         }
     }
 
     private fun complete(game: GameEngine) {
         if (game.round.practice) return
+        if (game.dailyDay != null) {
+            val summary = game.checkpoint()
+            calendar.value = summary
+            save { it[dailyKey] = summary.encode() }
+            return
+        }
         record(game)
         val t = game.round.trick
         val records = collection.value.records.toMutableMap()
@@ -157,11 +195,13 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun start() {
+        serial++
+        runDay = java.time.LocalDate.now().toEpochDay()
         recorder = settings.value.let { if (it.logging) Recorder(it.player) else null }
         baseline = settings.value.best
         discoveries.clear()
         deck = RoundPicker(initial = progress.value, today = java.time.LocalDate.now().toEpochDay())
-        engine = GameEngine(uptimeMillis(), deck::next)
+        engine = GameEngine(uptimeMillis(), pick = deck::next)
         update {}
     }
 
@@ -198,7 +238,7 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
         with(game) {
             if (phase == Phase.INTRO || phase == Phase.READY) timer.longValue = round.curve.startMs * 1000
             if (old == null && result != null) complete(game)
-            if (!round.practice && old == null && result != null && (run.score > settings.value.best ||
+            if (!round.practice && dailyDay == null && old == null && result != null && (run.score > settings.value.best ||
                     (closestUs ?: Long.MAX_VALUE) < (settings.value.closest ?: Long.MAX_VALUE))) {
                 val score = run.score
                 val precision = closestUs
@@ -207,8 +247,9 @@ class PlayModel(app: Application) : AndroidViewModel(app) {
                     precision?.let { p[close] = minOf(it, p[close] ?: it) }
                 }
             }
-            screen.value = Play(round, phase, run, result, perfects, bestCombo, closestUs, !round.practice && run.score > baseline,
-                discoveries.toList(), progress.value.stars)
+            screen.value = Play(round, phase, run, result, perfects, bestCombo, closestUs, !round.practice && dailyDay == null && run.score > baseline,
+                discoveries.toList(), progress.value.stars, dailyDay, canContinue,
+                continued, runDay, serial)
         }
     }
 }

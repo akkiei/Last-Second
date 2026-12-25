@@ -1,0 +1,19 @@
+# Last Second privacy notice · draft for offline 0.11.0
+
+Last Second works offline without an account. The offline game has no advertising or analytics SDK. It stores settings, best scores, closest stops, challenge progress, recent challenges and the current Daily Challenge on your device. These records are shared by players on that installation. Android may include preferences in device backups or transfers, depending on device settings.
+
+## Playtest history
+
+Open **Stats** to check recording, switch tester slots or turn recording off for future runs. Fresh playtest installs start with recording on. Fresh release installs start with it off. Updates keep your saved choice.
+
+When enabled, history records classic attempts and exits, including a numbered slot, random run identifier, local date, game version, challenge, timer settings, tap timing, outcome, points, lives, combo, restarts and feedback preferences. Anyone using the app can view the slots. Practice and Daily Challenge are excluded. The app keeps the latest 10,000 entries across slots in a private database excluded from Android backup.
+
+**Clear tester** deletes the selected slot's history. Clearing app storage removes all local progress and settings. Copies you previously exported, shared or backed up can remain elsewhere.
+
+## Sharing
+
+**Export CSV** writes the selected slot's history to the destination you choose. **Share score** creates a PNG with mode, date, score, rounds, closest stop and Perfect count. Android lets you select a recipient. The receiving app or storage service handles the copy under its own terms. Score images are cached locally. The game removes images older than a day when creating another card. You can also clear the app cache.
+
+## Before publication
+
+Add the publisher's legal identity, contact address and effective date. Verify the final signed build and backup settings before publishing this notice. The separate internal adsTest package connects to Google services for consent and sample ads. This notice does not cover that package.

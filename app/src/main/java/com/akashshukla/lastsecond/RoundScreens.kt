@@ -26,7 +26,7 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
     }
     if (p.phase == Phase.READY) {
         Poster {
-            Label(if (r.practice) "PRACTICE" else "ROUND  ${r.number}", 29)
+            Label(if (r.practice) "PRACTICE" else if(p.dailyDay != null) "DAILY   ${r.number}/10" else "ROUND  ${r.number}", 29)
             Label(if (r.trick == Trick.PLAIN) "READY?" else r.title, minOf(54,540/r.title.length), headline = true)
             Label(when (r.trick) {
                 Trick.PLAIN -> if (r.number == 2) "Go past zero and lose a life" else "Tap just before zero"
@@ -47,7 +47,7 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
                 } else {
                     Label("♥".repeat(p.run.lives) + "♡".repeat(3 - p.run.lives), 24,
                         color = if (r.trick == Trick.PLAIN) red else LocalContentColor.current)
-                    Label("ROUND ${r.number}", 21)
+                    Label(if (p.dailyDay != null) "DAILY ${r.number}/10" else "ROUND ${r.number}", 21)
                     Label("${p.run.score} PTS", 21)
                 }
             }
@@ -170,18 +170,29 @@ fun Outcome(p: Play, settings: Settings, next: () -> Unit, leave: () -> Unit) {
         if (p.round.practice) {
             Action("TRY AGAIN", next)
             TextButton(leave) { Label("COLLECTION",19,color=ink) }
-        } else if (lost && p.run.lives > 0) Action("NEXT ROUND", next)
+        } else if (lost && p.run.lives > 0 && !p.lastDaily) Action("NEXT ROUND", next)
     }
 }
 
 @Composable
-fun Rays(combo: Int) {
+fun Rays(combo: Int, reduced: Boolean) {
+    val burst = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (!reduced && ValueAnimator.areAnimatorsEnabled()) burst.animateTo(1f, tween(720))
+    }
     Canvas(Modifier.fillMaxSize()) {
         val count = 10 + combo * 2
         val radius = size.maxDimension
         val bounds = Size(radius * 2, radius * 2)
         repeat(count) {
-            drawArc(Color.White.copy(alpha = .13f), it * 360f / count, 150f / count,
+            val angle = it * 360f / count + burst.value * 14
+            if (burst.value > 0f) {
+                val rad = Math.toRadians(angle.toDouble())
+                val distance = size.width * (.12f + burst.value * .55f)
+                drawCircle(if (it%2 == 0) ink else yellow, (1-burst.value)*10.dp.toPx(),
+                    center + Offset(kotlin.math.cos(rad).toFloat(),sin(rad).toFloat())*distance)
+            }
+            drawArc(Color.White.copy(alpha = .13f), angle, 150f / count,
                 true, center - Offset(radius, radius), bounds)
         }
     }

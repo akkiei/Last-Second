@@ -18,7 +18,7 @@ class Recorder(private val player: Int) {
         val result = game.result
         return Attempt(
             BuildConfig.VERSION_NAME, player, runId, LocalDate.now().toString(),
-            r.number, r.key, if (r.hard && r.trick != Trick.PLAIN) "HARD" else "STANDARD",
+            r.number, if (game.continued) "CONTINUED_${r.key}" else r.key, if (r.hard && r.trick != Trick.PLAIN) "HARD" else "STANDARD",
             r.curve.startMs, r.curve.zeroAtMs, r.curve.stretches.firstOrNull()?.durationMs,
             r.curve.finalSpeed.usPerMs, r.hideAtMs.takeIf { r.trick == Trick.BLACKOUT },
             r.decoys.takeIf { fake }, r.realSlot.takeIf { fake }, Attempt.outcome(result),

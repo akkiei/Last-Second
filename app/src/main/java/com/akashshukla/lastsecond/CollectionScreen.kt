@@ -32,12 +32,13 @@ fun Lesson(r: Round, reduced: Boolean, action: () -> Unit, info: Mastery? = null
             demo.longValue = ((it-start)/1_000_000 % (r.curve.zeroAtMs+800)).coerceAtMost(r.curve.zeroAtMs)
         }
     }
+    val blackout = r.trick == Trick.BLACKOUT && r.boss == null
     val heading = when {
         back != null && r.boss != null -> "BOSS PRACTICE"
         r.boss != null -> "BOSS   •   DOUBLE POINTS"
         back != null -> "PRACTICE   •   NO RECORDS"
         r.hard -> "HARD MODE"
-        else -> "NEW CHALLENGE"
+        else -> "HOW TO PLAY"
     }
     Poster {
         Label(heading, 19)
@@ -47,8 +48,26 @@ fun Lesson(r: Round, reduced: Boolean, action: () -> Unit, info: Mastery? = null
             .background(r.foreground.copy(alpha=.09f)).border(2.dp,r.foreground,RoundedCornerShape(26.dp))) {
             ChallengeArt(r,Modifier.fillMaxSize().padding(8.dp),still,
                 { r.curve.remainingUs(demo.longValue) }, { demo.longValue })
+            if (blackout && !still) {
+                val cue by remember(r) {
+                    derivedStateOf {
+                        val left = r.curve.remainingUs(demo.longValue)
+                        when {
+                            left <= 40_000 -> "TAP!"
+                            left <= 1_000_000 -> "ONE"
+                            left <= 2_000_000 -> "TWO"
+                            left <= 2_800_000 && r.hard -> "COUNT"
+                            else -> "WATCH"
+                        }
+                    }
+                }
+                Label("DEMO   •   $cue", 17, Modifier.align(Alignment.TopCenter).padding(top=6.dp))
+            }
         }
-        val explanation = r.instruction() + (r.boss?.let { " " + it.modifier.rule } ?: "")
+        val explanation = if (blackout) {
+            val duration = if (r.hard) "2.8" else "2"
+            "Digits disappear with $duration seconds left. Keep counting in your head. Tap just before zero."
+        } else r.instruction() + (r.boss?.let { " " + it.modifier.rule } ?: "")
         Text(explanation, Modifier.fillMaxWidth(.88f), fontFamily=barlow, textAlign=TextAlign.Center,
             fontSize=(20*k).sp, lineHeight=(24*k).sp)
         if (info != null) Label("${stars(info.stars)}    ${info.attempts} tries    Best ${precision(info.bestUs)}",18)
@@ -75,6 +94,7 @@ fun Library(state: CollectionState, settings: Settings, grid: LazyGridState, pra
     val current = selected ?: boss?.main
     if (current != null) {
         val preview = remember(current,boss) { buildRound(current,1,false,Random.Default,boss) }
+        SystemBars(preview.backdrop)
         BoxWithConstraints(Modifier.fillMaxSize().background(preview.backdrop).safeDrawingPadding()) {
             CompositionLocalProvider(LocalScale provides minOf(maxWidth.value/390,maxHeight.value/800,1.5f),
                 LocalContentColor provides preview.foreground) {
@@ -84,6 +104,7 @@ fun Library(state: CollectionState, settings: Settings, grid: LazyGridState, pra
         }
         return
     }
+    SystemBars(yellow)
     Column(Modifier.fillMaxSize().background(yellow).safeDrawingPadding().padding(horizontal=16.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Text("CHALLENGES",Modifier.weight(1f),fontFamily=anton,fontSize=31.sp,color=ink)

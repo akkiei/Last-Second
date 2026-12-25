@@ -39,6 +39,12 @@ fun Clock(celebrate: Boolean, modifier: Modifier, nervous: Boolean = true, lost:
                     rotate(it * 30f, Offset(100f, 100f)) { line(Offset(100f, 42f), Offset(100f, 48f), 3f) }
                 }
                 for (x in listOf(82f, 118f)) {
+                    if (celebrate) {
+                        drawOval(Color(0xffff9f93), Offset(x - 10, 109f), Size(20f, 9f))
+                    } else if (nervous && !lost) {
+                        val side = if (x < 100) -1 else 1
+                        line(Offset(x - side * 6, 70f), Offset(x + side * 8, 76f), 4f)
+                    }
                     if (lost) {
                         line(Offset(x-7, 83f), Offset(x+7, 99f))
                         line(Offset(x+7, 83f), Offset(x-7, 99f))

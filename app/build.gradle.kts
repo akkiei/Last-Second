@@ -11,16 +11,24 @@ android {
         applicationId = "com.akashshukla.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.10.0"
+        versionCode = 5
+        versionName = "0.11.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        create("adsTest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".adstest"
+            matchingFallbacks += "debug"
+        }
         create("playtest") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
         }
+    }
+    listOf("debug", "playtest", "release").forEach {
+        sourceSets.getByName(it).kotlin.srcDir("src/offline/java")
     }
     buildFeatures {
         compose = true
@@ -29,6 +37,9 @@ android {
 }
 
 dependencies {
+    "adsTestImplementation"("com.google.android.gms:play-services-ads:25.6.0")
+    "adsTestImplementation"("com.google.android.ump:user-messaging-platform:4.0.0")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")

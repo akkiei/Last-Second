@@ -1,4 +1,4 @@
-# Playtest telemetry · 0.9.0
+# Playtest telemetry · 0.11.0
 
 From Home, tap **Stats**. Choose one of five numbered tester slots before handing over the phone. Reuse the same slot for that person. Tester slots separate playtest history only. The game still shares high scores, settings and closest stop.
 
@@ -39,3 +39,8 @@ The report deduplicates overlapping exports by random run ID and round. It separ
 ## Challenge expansion
 
 Version 0.10.0 uses the standalone challenge name or a BOSS_ identifier in the challenge column. Practice and demonstrations do not produce completed attempts. Exiting a scored run during its introduction can produce an EXIT entry. For target challenges the remaining time is relative to the finish target. The existing timing columns do not capture every curve segment or visual parameter and cannot reconstruct a full replay.
+
+
+## Comparing 0.11.0
+
+Daily Challenge and practice do not contribute to classic difficulty stats. In adsTest, challenge keys after a rewarded continue have the prefix `CONTINUED_`. Compare ordinary runs separately. For Blackout, compare early stops, losses and Good+ by build, difficulty and tester. The new counted demonstration is only visible in lessons. Include first encounters for the clearest comparison.

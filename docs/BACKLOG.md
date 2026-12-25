@@ -2,13 +2,15 @@
 
 ## ADS-01 · Optional AdMob continue
 
-**Priority P1 · Planned.** Start after the challenge expansion has an ad-free replay and retention baseline. Current builds remain ad-free.
+**Priority P1 · Test integration available in 0.11.0.** The separate adsTest APK uses the [Google sample app ID](https://developers.google.com/admob/android/quick-start) and rewarded test unit. UMP runs at launch. The offer requires consent eligibility, an available ad and a classic loss after round five. Debug, playtest and release exclude both Google SDKs. Measure ad-free replay and retention before any production trial.
+
+On the API 37 emulator a sample reward after round six restored one life in round seven. Losing it ended the run without another offer. JVM tests cover reversed and duplicate callbacks, failure and no reward. Production IDs, audience decisions, consent message configuration, failure testing and rollout remain open.
 
 ### Player experience
 
-- [ ] After the last life in a classic run, keep **Play Again** immediately available in its usual position. Show a separate **Watch ad for 1 extra life** button only when an eligible rewarded ad is ready. Keep Home available. Never open an ad automatically or place the offer under a preceding tap.
-- [ ] On earning the reward, keep the score, apply the normal late combo reset, restore exactly one life and show Ready before the next round. Allow one earned continue per run. No offers in onboarding, practice or Daily Challenge.
-- [ ] Keep banners, app-open ads and forced interstitials out of the initial rollout. Keep countdowns, instructions, ordinary results and retries uninterrupted.
+- [x] After the last life in a classic run, keep **Play Again** immediately available in its usual position. Show a separate **Watch ad for 1 extra life** button only when an eligible rewarded ad is ready. Keep Home available. Never open an ad automatically or place the offer under a preceding tap.
+- [x] On earning the reward, keep the score, apply the normal late combo reset, restore exactly one life and show Ready before the next round. Allow one earned continue per run. No offers in onboarding, practice or Daily Challenge.
+- [x] Keep banners, app-open ads and forced interstitials out of the initial rollout. Keep countdowns, instructions, ordinary results and retries uninterrupted.
 
 Google’s [rewarded ad guidance](https://admob.google.com/home/resources/best-practices-for-in-app-rewarded-video-ads/) describes matching rewards to useful moments in play. Its [reward policies](https://support.google.com/admob/answer/7313578?hl=en) require a clear offer, affirmative choice for this format, freedom to decline and delivery of earned rewards. The one-life cap and placement are product decisions for Last Second.
 

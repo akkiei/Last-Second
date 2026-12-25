@@ -1,12 +1,14 @@
 # Last Second
 
-Offline Android timing game, build 0.10.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
+Offline Android timing game, build 0.11.0. Tap anywhere just before the finish. A late tap or timeout costs a life. Back pauses a scored run. Resume restarts the interrupted countdown.
 
 Open **Challenges** to preview all 30 variations and practice immediately. A scored run unlocks stars and boss combinations. [Read the challenge guide](docs/CHALLENGES.md).
 
+**Daily Challenge** gives everyone on this version the same ten rounds for each local date. Play once per installation with three lives. Resume after a completed round or share your final score. Classic records and mastery stay separate.
+
 | Home | Collection | First encounter |
 | --- | --- | --- |
-| ![Home](docs/expansion/xpHome.png) | ![Collection](docs/expansion/xpCollection.png) | ![Blackout demo](docs/expansion/heldintro.png) |
+| ![Home](docs/store/home.png) | ![Collection](docs/store/collection.png) | ![Blackout demo](docs/store/blackout.png) |
 | Sweet Spot | Hourglass | Round 10 boss |
 | ![Target](docs/expansion/sweet-spot.png) | ![Sand timer](docs/expansion/hourrun.png) | ![Chaos](docs/expansion/chaos.png) |
 
@@ -27,3 +29,8 @@ adb -e shell am start -n com.akashshukla.lastsecond/.MainActivity
 The adb commands assume a single running emulator. The playtest APK uses release settings with the local debug signing key. It can update a debug install signed with the same key. Use a dedicated emulator for instrumented tests. The release bundle in app/build/outputs/bundle/release is unsigned. The provisional application ID is com.akashshukla.lastsecond.
 
 [Progress](docs/PROGRESS.md) · [Design guide](docs/GAME_DESIGN.md) · [Asset inventory](docs/ASSETS.md) · [Testing](docs/TESTING.md) · [Release notes](docs/RELEASE.md)
+
+
+[Example score card](docs/store/sample.png) · [Privacy draft](docs/PRIVACY.md) · [Ad testing and rollout](docs/BACKLOG.md)
+
+For Google sample ads only, build with `./gradlew :app:assembleAdsTest`. This installs separately under the suffix `.adstest`. Debug, playtest and release builds use the offline implementation.

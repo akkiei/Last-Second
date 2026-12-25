@@ -1,4 +1,4 @@
-# Playtest plan for 0.10.0
+# Playtest plan for 0.11.0
 
 Use the playtest APK for local gameplay checks. Build commands are in the README. The game saves records and settings locally. Use a separate [local tester slot](TELEMETRY.md) per participant. No analytics SDK is included.
 
@@ -66,3 +66,12 @@ Host GPU trials used the Android emulator with `-gpu host` on Apple M3 Pro. Rend
 - Manual emulator checks covered the looping Blackout card, short reminders, progress after restart, practice return position, Fuse, Hourglass, target and motion rounds, and a live Chaos boss at round 10. Scripted taps intentionally stopped early to move through the run. These are functional checks only.
 - Three four-second first-round samples on a host GPU emulator reported 1/243, 0/243 and 0/242 janky frames. These are classic countdown samples. They do not measure challenge-specific performance on a phone.
 - Installed over 0.9.0 on a physical Android 17 phone. Verified cold launch, Home, the collection entry, retained records and the logging indicator. Remaining tests include physical play across all families, sound and haptic feel, reduced motion, lower-end hardware and five-player balance review.
+
+## 0.11.0 verification · Pixel 9 API 37
+
+- Started Daily Challenge, completed Acceleration, force-stopped the app and resumed at Blink with three lives. Played through round ten. The summary and reopened daily panel both showed 60 points, 184 ms closest and no replay option.
+- Opened Android's chooser from the daily summary and cancelled. BrandTest verifies the URI authority, read permission and decoded PNG dimensions. No score was sent.
+- In the separate adsTest package, allowed the final timeout in round six, selected the optional rewarded test ad and closed it after the reward. Round seven started with one life. Losing that life ended the run with no repeat offer.
+- Three four-second countdown samples on a 1080 × 2424 emulator reported 244, 243 and 244 frames, with zero janky frames reported by gfxinfo. These samples do not establish physical-device performance.
+- Captured gameplay at 1080 × 1920. Check reduced motion, text scaling, calendar rollover, score sharing with actual target apps and feedback on physical hardware before a public build.
+- Final automated checks passed for 29 JVM tests, five Android tests and the offline report test. The delayed-touch test now samples on the main thread without waiting for an idle animation. It passed three additional isolated runs. Debug lint reported zero errors and 11 warnings, including skipped library checks.

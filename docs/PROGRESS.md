@@ -1,6 +1,6 @@
 # Last Second development tracker
 
-Updated 24 December 2026. Continue development without routine approval stops. Flag material decisions and release risks.
+Updated 25 December 2026. Continue development without routine approval stops. Flag material decisions and release risks.
 
 | Phase | Status | Exit criteria |
 | --- | --- | --- |
@@ -84,3 +84,13 @@ Updated 24 December 2026. Continue development without routine approval stops. F
 [Challenge guide](CHALLENGES.md) · [Validation details](TESTING.md) · [Ads backlog](BACKLOG.md)
 
 The build retains high scores, settings and history on upgrade. Collection progress starts fresh. All 30 standalone challenges can be practiced immediately. Progress requires playing a real run. No ad SDK was added and the release bundle remains unsigned.
+
+
+## 25 December · 0.11.0 (5)
+
+- Initial local playtest review highlighted early stops in Blackout. The sample spans builds and is too small for difficulty changes. Added a repeating count to the standalone lesson and kept the live timer unchanged.
+- Added a rocking stopwatch, facial expressions and a Perfect celebration with reduced-motion support.
+- Daily Challenge has ten distinct challenges, no consecutive families, three hard rounds at the end and three lives. Each completed round saves locally. The device date controls availability, with no server validation. Tester slots share the daily attempt.
+- Classic and Daily results can create a PNG for Android sharing. Added listing graphics, emulator captures and a privacy draft.
+- Verified the optional extra life with a Google test ad on the emulator. Keep production ads in the [backlog](BACKLOG.md).
+- Updated the Nothing A001T in place over wireless ADB and confirmed version 0.11.0. On-device gameplay review remains open.
