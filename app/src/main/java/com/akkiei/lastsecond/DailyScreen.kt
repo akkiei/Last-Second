@@ -10,7 +10,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.akkiei.lastsecond.game.*
 import java.time.LocalDate
 
-data class RewardActions(val offer: ((() -> Unit) -> Unit)? = null, val privacy: (() -> Unit)? = null)
+typealias ShowReward = ((com.akkiei.lastsecond.telemetry.RunEvent) -> Unit, () -> Unit) -> Unit
+
+data class RewardActions(val offer: ShowReward? = null, val privacy: (() -> Unit)? = null,
+                       val showing: Boolean = false)
 
 @Composable
 fun DailyDialog(today: Long, saved: DailyProgress?, start: () -> Unit, close: () -> Unit) {
@@ -27,6 +30,7 @@ fun DailyDialog(today: Long, saved: DailyProgress?, start: () -> Unit, close: ()
                 Label("${progress.run.score} PTS",34,headline=true)
                 Text("${progress.completed}/10 rounds  •  ${progress.perfects} Perfects\nClosest stop  ${precision(progress.closestUs)}")
                 Text("A new challenge opens at local midnight.")
+                TimingButton(progress.timing)
                 ShareScore(CardScore(today,progress.run.score,progress.closestUs,progress.completed,progress.perfects,true))
             } else {
                 Text("10 rounds. 3 lives. One attempt today. Everyone gets the same sequence, with three hard rounds at the end.")

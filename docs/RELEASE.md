@@ -1,6 +1,28 @@
 # Release preparation
 
-**Internal testing only.** The Gradle release output is unsigned. Sign it with `tools/sign-release.sh`, which writes to `build/internal/`. See the [Play Console answers](PLAY_CONSOLE.md). Verify any existing Play upload certificate before using it. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
+**0.14.0 is in closed testing. Keep 0.17.0 local.** The Gradle release output is unsigned. Sign it with `tools/sign-release.sh`, which writes to `build/internal/`. See the [Play Console answers](PLAY_CONSOLE.md). Verify any existing Play upload certificate before using it. Do not distribute it through Play until the publishing identity, app ID, name and signing arrangement are confirmed.
+
+After building the standard variants, run `python3 tools/check_closed_build.py` to check archive integrity, package and ad permission markers, sample ad unit, ranking flag and store assets. This check covers local artifacts only. Before another upload, review the changed privacy text for profile names, optional feedback and logged ad interactions.
+
+## 0.17.0 (13) · Local test notes
+
+- Open Arcade Modes on Home to play Friend Duel, Pass the Bomb, Haunted Clock or The Watcher. All four are local, unranked and ad-free during play.
+- Open Timing Report on a result to review your timing. [Report definitions and upgrade behavior](ARCADE.md) include how missed taps affect accuracy and when reports are saved.
+- Standard build flags still select sample rewarded ads and leave world rankings disabled.
+
+## 0.16.0 (12) · Local test notes
+
+This build packages the [walkthrough fixes](PLAYER-WALKTHROUGH.md) and [Slow Replay redesign](play/slow-replay.png) from the last development build.
+
+- Look for Egg Drop on round five of your first Classic run. Early taps now give timing advice.
+- For taps within 100 ms of the finish, use Slow Replay to see the final half-second at quarter speed.
+- Friend Duel shows round points and the running total. Back asks before leaving a turn. Reopen Friend Duel in the same session to recover the previous completed score.
+- Use Best for personal records and Settings for local play history.
+- My Records explains why All-time Best can exceed the highest completed run.
+- Classic and Daily summaries keep the last round’s rating and timing visible. Close taps can be replayed directly from the summary.
+- An unfinished Play Games sign-in offers offline play and retry without guessing why authentication stopped.
+
+The debug APK upgrades the separate debug installation. The playtest APK uses the Play package name with a local signing key. Use it on a dedicated emulator. The unsigned release bundle uses sample ads with public rankings disabled.
 
 ## Naming
 

@@ -38,7 +38,7 @@ class TelemetryTest {
         assertEquals(2000L, first.remainingUs)
         assertEquals("PERFECT", first.outcome)
         assertEquals(1, first.restarts)
-        game.frame(8100)
+        game.nextButton(8100)
         game.frame(8900)
         game.frame(14200)
         val second = recorder.snapshot(game, Settings())

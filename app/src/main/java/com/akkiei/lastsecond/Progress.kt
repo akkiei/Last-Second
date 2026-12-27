@@ -17,8 +17,9 @@ fun Preferences.progress(): CollectionState {
     val records = get(collectionKey).orEmpty().mapNotNull { entry ->
         val parts = entry.split('|')
         val t = Trick.entries.find { it.name == parts.first() } ?: return@mapNotNull null
-        if (parts.size != 5) return@mapNotNull null
-        t to Mastery(parts[1].toInt(), parts[2].toInt(), parts[3].toLongOrNull(), parts[4].toBoolean())
+        if (parts.size !in 5..6) return@mapNotNull null
+        t to Mastery(parts[1].toInt(), parts[2].toInt(), parts[3].toLongOrNull(), parts[4].toBoolean(),
+            parts.getOrNull(5).orEmpty().filter { it in "ELS" }.takeLast(6))
     }.toMap()
     return CollectionState(records, tricks(recentKey), Trick.entries.find { it.name == get(openerKey) },
         get(dayKey) ?: 0, tricks(bagKey), Boss.entries.find { it.name == get(bossKey) })
@@ -26,7 +27,7 @@ fun Preferences.progress(): CollectionState {
 
 fun MutablePreferences.writeProgress(state: CollectionState) {
     this[collectionKey] = state.records.map { (t, m) ->
-        listOf(t.name, m.attempts, m.stars, m.bestUs ?: "", m.hardSeen).joinToString("|")
+        listOf(t.name, m.attempts, m.stars, m.bestUs ?: "", m.hardSeen, m.recent).joinToString("|")
     }.toSet()
     this[recentKey] = state.recent.joinToString(",")
     this[bagKey] = state.bag.joinToString(",")

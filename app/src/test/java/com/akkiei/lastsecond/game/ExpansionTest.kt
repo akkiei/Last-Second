@@ -10,9 +10,9 @@ class ExpansionTest {
         Boss.entries.map { buildRound(it.main,20,hard,rng,it) }
 
     @Test fun allMechanicsHavePlayableZeroAndOneTapResolution() {
-        assertEquals(30, Trick.challenges.size)
+        assertEquals(43, Trick.challenges.size)
         assertEquals(10, Boss.entries.size)
-        assertEquals(setOf(5),Trick.challenges.groupingBy { it.family }.eachCount().values.toSet())
+        assertEquals(setOf(5),Trick.challenges.filterNot { it.family == Family.CONTACT }.groupingBy { it.family }.eachCount().values.toSet())
         for (hard in listOf(false,true)) for (r in all(hard)) {
             val g = GameEngine(0) { r.copy(introduction=true) }
             g.frame(100000)
@@ -37,6 +37,21 @@ class ExpansionTest {
             late.tap(801 + zero)
             assertEquals(r.key,2,late.run.lives)
             assertEquals(Rating.LATE,late.result?.rating)
+        }
+    }
+
+    @Test fun contactGapClosesOnlyAtZero() {
+        val contact = Trick.challenges.filter { it.family == Family.CONTACT }
+        assertEquals(13, contact.size)
+        for (t in contact) for (hard in listOf(false, true)) {
+            val curve = buildRound(t, 15, hard, rng).curve
+            var previous = 0f
+            for (ms in 0L until curve.zeroAtMs) {
+                val closed = t.contactProgress(1 - curve.remainingUs(ms)/(1000f * curve.startMs))
+                assertTrue(closed >= previous && closed < 1f)
+                previous = closed
+            }
+            assertEquals(1f, t.contactProgress(1f), 0f)
         }
     }
 
@@ -94,8 +109,8 @@ class ExpansionTest {
             }
             state = picker.progress(records)
         }
-        assertEquals(30,state.discovered)
-        assertEquals(90,state.stars)
+        assertEquals(43,state.discovered)
+        assertEquals(129,state.stars)
     }
 
     @Test fun experiencedPlayersGetVarietyAndReminders() {

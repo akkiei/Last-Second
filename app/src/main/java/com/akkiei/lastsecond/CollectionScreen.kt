@@ -21,19 +21,22 @@ import kotlin.random.Random
 fun stars(n: Int) = "★".repeat(n) + "☆".repeat(3-n)
 
 @Composable
-fun Lesson(r: Round, reduced: Boolean, action: () -> Unit, info: Mastery? = null, back: (() -> Unit)? = null) {
+fun Lesson(r: Round, reduced: Boolean, action: () -> Unit, info: Mastery? = null, back: (() -> Unit)? = null, duel: Boolean = false) {
     val k = LocalScale.current
     val still = reduced || !ValueAnimator.areAnimatorsEnabled()
-    val demo = remember(r) { mutableLongStateOf(r.curve.zeroAtMs * 2/3) }
+    val contact = r.trick.family == Family.CONTACT
+    val end = if (contact) r.curve.zeroAtMs - 35 else r.curve.zeroAtMs
+    val demo = remember(r, still) { mutableLongStateOf(if (contact && still) end else if (contact) 0L else end * 2/3) }
     LaunchedEffect(r, still) {
         if (still) return@LaunchedEffect
         val start = withFrameNanos { it }
         while (isActive) withFrameNanos {
-            demo.longValue = ((it-start)/1_000_000 % (r.curve.zeroAtMs+800)).coerceAtMost(r.curve.zeroAtMs)
+            demo.longValue = ((it-start)/1_000_000 % (end+800)).coerceAtMost(end)
         }
     }
     val blackout = r.trick == Trick.BLACKOUT && r.boss == null
     val heading = when {
+        duel -> "DUEL  ${r.number}/5   •   HOW TO PLAY"
         back != null && r.boss != null -> "BOSS PRACTICE"
         r.boss != null -> "BOSS   •   DOUBLE POINTS"
         back != null -> "PRACTICE   •   NO RECORDS"
@@ -48,6 +51,10 @@ fun Lesson(r: Round, reduced: Boolean, action: () -> Unit, info: Mastery? = null
             .background(r.foreground.copy(alpha=.09f)).border(2.dp,r.foreground,RoundedCornerShape(26.dp))) {
             ChallengeArt(r,Modifier.fillMaxSize().padding(8.dp),still,
                 { r.curve.remainingUs(demo.longValue) }, { demo.longValue })
+            if (contact) {
+                val tap by remember(demo) { derivedStateOf { demo.longValue == end } }
+                Label(if (tap) "TAP!" else "WATCH", 18, Modifier.align(Alignment.TopStart).padding(12.dp))
+            }
             if (blackout && !still) {
                 val cue by remember(r) {
                     derivedStateOf {
@@ -110,12 +117,17 @@ fun Library(state: CollectionState, settings: Settings, grid: LazyGridState, pra
             Text("CHALLENGES",Modifier.weight(1f),fontFamily=anton,fontSize=31.sp,color=ink)
             TextButton(close) { Text("HOME",fontFamily=barlow) }
         }
-        Text("${state.discovered}/30 discovered   •   ${state.stars}/90 stars", fontFamily=barlow,fontSize=20.sp)
+        Text("${state.discovered}/${Trick.challenges.size} discovered   •   ${state.stars}/${Trick.maxStars} stars", fontFamily=barlow,fontSize=20.sp)
         Text("Try any challenge. Earn stars in a real run for Good, Amazing and Perfect.",fontSize=14.sp)
         LazyVerticalGrid(GridCells.Adaptive(140.dp),Modifier.fillMaxSize(),state=grid,
             horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp),
             contentPadding=PaddingValues(vertical=14.dp)) {
-            for (family in Family.entries.drop(1)) {
+            if (settings.jumpScares) item(span = { GridItemSpan(maxLineSpan) }) {
+                OutlinedButton(onClick = {
+                    practice(JumpScares().schedule(Round(1, Trick.PLAIN, TimeCurve(4000))))
+                }) { Text("Practice jump scare • Ignore the scare", color = ink, fontFamily = barlow) }
+            }
+            for (family in Family.entries.drop(1).sortedBy { it != Family.CONTACT }) {
                 item(span={ GridItemSpan(maxLineSpan) }) {
                     Text(family.name, fontFamily=barlow, fontSize=18.sp)
                 }

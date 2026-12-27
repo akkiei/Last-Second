@@ -5,6 +5,40 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EngineTest {
+    @Test fun manualAdvancePreservesTimingAndRejectsStrayTaps() {
+        val game = GameEngine(0)
+        game.frame(800)
+        game.tap(5799)
+        assertEquals(Rating.PERFECT, game.result?.rating)
+        game.nextButton(5800)
+        game.frame(15000)
+        game.tap(15010)
+        assertEquals(Phase.RESULT, game.phase)
+        assertEquals(100, game.run.score)
+        game.nextButton(15020)
+        assertEquals(2, game.round.number)
+        assertEquals(100, game.run.score)
+    }
+
+    @Test fun manualAdvanceDoesNotTrapFinalDailyOrClassicResults() {
+        val daily = dailyEngine(0, DailyProgress(21001, 9))
+        daily.acknowledge(0)
+        daily.frame(3000)
+        daily.tap(3100)
+        daily.frame(4800)
+        assertEquals(Phase.GAME_OVER, daily.phase)
+        val classic = GameEngine(0)
+        repeat(3) {
+            val t = it * 30000L
+            classic.acknowledge(t)
+            classic.frame(t + 3000)
+            classic.frame(t + 20000)
+            classic.frame(t + 23000)
+            if (it < 2) classic.nextButton(t + 24000)
+        }
+        assertEquals(Phase.GAME_OVER, classic.phase)
+    }
+
     @Test fun boundariesAndDisplayAgree() {
         val cases = listOf(
             Triple(-1, Rating.LATE, "1 ms late"), Triple(0, Rating.PERFECT, "0.00"),
@@ -65,7 +99,7 @@ class EngineTest {
         game.tap(5911)
         game.tap(6309)
         assertEquals(Phase.RESULT, game.phase)
-        game.tap(6310)
+        game.nextButton(6310)
         assertEquals(2, game.round.number)
         assertEquals(Run(100, 3, 1), game.run)
     }
@@ -80,6 +114,8 @@ class EngineTest {
         assertEquals(5_000_000L, game.remainingUs(9800))
         game.tap(14800)
         game.frame(16000)
+        assertEquals(Phase.RESULT, game.phase)
+        game.nextButton(16000)
         assertEquals(Phase.READY, game.phase)
         assertEquals(Run(100, 3, 1), game.run)
     }
@@ -127,21 +163,29 @@ class EngineTest {
         var previous: Round? = null
         var plain = 0
         val intro = listOf(Trick.PLAIN, Trick.PLAIN, Trick.BLACKOUT,
-            Trick.SPEED_SHIFT, Trick.FAKEOUT)
+            Trick.SPEED_SHIFT, Trick.EGG_DROP, Trick.FAKEOUT)
+        val discovered = mutableSetOf<Trick>()
         for (n in 1..10000) {
             val r = picker.next(previous)
             assertEquals(replay.next(previous), r)
             assertEquals(n, r.number)
-            if (n <= 5) {
-                assertEquals(intro[n - 1], r.trick)
+            if (n <= intro.size) assertEquals(intro[n - 1], r.trick)
+            if (n == 5) assertTrue(r.introduction)
+            if (n <= 4) {
                 assertEquals(5000L, r.curve.startMs)
             } else {
                 if (r.boss == null) assertNotEquals(previous?.trick, r.trick)
-                assertTrue(r.curve.startMs in 3000L..5000L)
+                val duration = when {
+                    r.trick.family != Family.CONTACT -> 3000L..5000L
+                    r.hard -> 1500L..2200L
+                    else -> 2300L..3400L
+                }
+                assertTrue(r.curve.startMs in duration)
                 if (r.trick == Trick.PLAIN) plain++
             }
             if (r.hard) assertTrue(n >= 13 && r.trick != Trick.PLAIN)
-            if (n > 350 && r.trick != Trick.PLAIN) assertTrue(r.hard)
+            if (n >= 13 && r.trick != Trick.PLAIN && r.trick in discovered) assertTrue(r.hard)
+            discovered += r.trick
             if (r.trick == Trick.SPEED_SHIFT) {
                 assertTrue(r.curve.startMs - r.curve.stretches.single().durationMs >= 1500)
                 val speeds = if (r.hard) listOf(Speed.HARD_FAST, Speed.HARD_SLOW)
@@ -152,6 +196,7 @@ class EngineTest {
             assertTrue(r.curve.remainingUs(r.curve.zeroAtMs - 1) > 0)
             previous = r
         }
+        assertTrue(discovered.containsAll(Trick.challenges))
         assertTrue(plain in 1200..1400)
     }
 }

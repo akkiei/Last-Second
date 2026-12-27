@@ -6,7 +6,8 @@ import kotlin.random.Random
 data class Round(
     val number: Int, val trick: Trick, val curve: TimeCurve, val realSlot: Int = 0,
     val hard: Boolean = number >= 13, val targetMs: Long = 0, val boss: Boss? = null,
-    val introduction: Boolean = false, val readyMs: Long = 800, val practice: Boolean = false
+    val introduction: Boolean = false, val readyMs: Long = 800, val practice: Boolean = false,
+    val ghost: JumpScare? = null, val mystery: Boolean = false, val assisted: Boolean = false
 ) {
     val hideAtMs get() = if (hard) 2800 else 2000
     val decoys get() = if (hard) 4 else 2
@@ -20,10 +21,24 @@ data class Round(
     fun classify(us: Long): Rating = if (trick == SWEET_SPOT && us > zoneMs * 1000L) Rating.EARLY else judge(us)
 }
 
+// Fraction of the initial gap closed. The engine clock is the only source of motion.
+fun Trick.contactProgress(progress: Float): Float {
+    val p = progress.coerceIn(0f, 1f)
+    return when (this) {
+        EGG_DROP, GUILLOTINE -> p * p
+        MAGNETIC_PULL -> p * (.25f + .75f * p * p)
+        SHARK_ATTACK, ALIEN_ABDUCTION, EMERGENCY_BRAKE -> p * (.6f + .4f * p)
+        FIST_BUMP, BOMB_SQUAD, RISING_WATER, LAST_FLAME, BLACK_HOLE -> p
+        BUBBLE_POP, BALLOON_BURST -> p * (1.5f - .5f * p)
+        else -> error("No contact motion for $this")
+    }
+}
+
 fun buildRound(t: Trick, n: Int, hard: Boolean, random: Random,
                boss: Boss? = null, previousSlot: Int = -1): Round {
     val effect = boss?.modifier ?: t
     val start = when {
+        t.family == Family.CONTACT -> if (hard) random.nextLong(150, 221)*10 else random.nextLong(230, 341)*10
         t == REVERSE || n <= 5 || boss != null -> 5000L
         else -> random.nextLong(300, 501) * 10
     }
@@ -75,13 +90,19 @@ fun buildRound(t: Trick, n: Int, hard: Boolean, random: Random,
 class RoundPicker(
     private val random: Random = Random.Default,
     initial: CollectionState = CollectionState(),
-    private val today: Long = 0
+    private val today: Long = 0,
+    private val adaptive: Boolean = true
 ) {
     private val tutorial = initial.discovered == 0
     private val known = initial.records.keys.toMutableSet()
     private val history = initial.recent.toMutableList()
     private val bag = initial.bag.toMutableList()
     private val original = initial
+    private val skills = initial.records.toMutableMap()
+
+    fun learned(t: Trick, mastery: Mastery) {
+        skills[t] = mastery
+    }
     private var opener = initial.opener
     private var lastBoss = initial.lastBoss
     private var fresh = 0
@@ -119,12 +140,14 @@ class RoundPicker(
         val t = when {
             boss != null -> boss.main
             n == 1 || n % 7 == 0 -> PLAIN
-            tutorial && n <= 5 -> listOf(PLAIN, BLACKOUT, SPEED_SHIFT, FAKEOUT)[n - 2]
+            tutorial && n <= 6 -> listOf(PLAIN, BLACKOUT, SPEED_SHIFT, EGG_DROP, FAKEOUT)[n - 2]
             else -> choose(n)
         }
         val record = original.records[t] ?: Mastery()
+        val skill = skills[t] ?: record
+        val assist = adaptive && boss == null && skill.needsHelp
         val new = t != PLAIN && t !in known
-        val hard = n >= 13 && !new && t != PLAIN
+        val hard = n >= 13 && !new && t != PLAIN && (boss != null || !adaptive || skill.readyForHard)
         val reminder = today - original.lastDay >= 7 && n <= 2
         val intro = boss != null || new || (hard && !record.hardSeen && t !in hardIntroduced)
         if (hard) hardIntroduced += t
@@ -141,8 +164,10 @@ class RoundPicker(
         if (r.multi) lastSlot = r.realSlot
         val count = record.attempts + (seen[t] ?: 0)
         seen[t] = (seen[t] ?: 0) + 1
-        val ready = if (t != PLAIN && !intro && (count < 3 || reminder)) 1500L else 800L
-        return r.copy(introduction = intro, readyMs = ready)
+        val ready = if (assist) 2200L else if (t != PLAIN && !intro && (count < 3 || reminder)) 1500L else 800L
+        val mystery = !assist && !intro && boss == null && t.family == Family.CONTACT &&
+            record.attempts >= 2 && n > 5 && random.nextInt(5) == 0
+        return r.copy(introduction = intro, readyMs = ready, mystery = mystery, assisted = assist)
     }
 
     private val seen = mutableMapOf<Trick, Int>()

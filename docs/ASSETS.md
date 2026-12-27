@@ -13,7 +13,7 @@ The concept board is illustrative. A fresh classic run introduces Blackout in ro
 
 ## Feedback
 
-The Sound plugin generated five short game effects in app/src/main/res/raw. The app uses SoundPool to vary playback rate and volume. The click received a 49 dB gain adjustment after measuring a peak near −59 dBFS. Original WAVs and matching continuation files are private and excluded from Git and the app package as a source folder.
+The Sound plugin generated the short game effects in app/src/main/res/raw. The app uses SoundPool to vary playback rate and volume. The click received a 49 dB gain adjustment after measuring a peak near −59 dBFS. Original WAVs and matching continuation files are private and excluded from Git and the app package as a source folder.
 
 | File | Use |
 | --- | --- |
@@ -22,5 +22,10 @@ The Sound plugin generated five short game effects in app/src/main/res/raw. The 
 | buzz.wav | Life lost |
 | shift.wav | Speed change and introduction |
 | pop.wav | Early stop and trick introductions |
+| snarl.wav, wail.wav, scrape.wav, hiss.wav | Random scares |
+| decoy_pulse.wav | Accelerating heartbeat |
+| decoy_countdown.wav | Misleading spoken countdown |
 
-No music or external recordings are bundled. Check effect quality and relative volumes on hardware before release.
+## Music
+
+The user chose Pocket Arcade, an original instrumental generated with Sound. The bundled asset is `app/src/main/res/raw/pocket_arcade.ogg` (stereo Vorbis, 48 kHz). The source preview received a 40 ms fade at the end and 1,600 frames of padding to align the loop at 13⅓ seconds. Source recordings stay out of the APK. Check relative music and effect levels on hardware before release.

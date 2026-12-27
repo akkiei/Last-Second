@@ -1,34 +1,31 @@
 package com.akkiei.lastsecond
 
 import android.animation.ValueAnimator
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.*
 import com.akkiei.lastsecond.game.*
-import kotlin.math.sin
 
 @Composable
-fun Countdown(p: Play, model: PlayModel, settings: Settings) {
+fun Countdown(p: Play, model: PlayModel, settings: Settings, match: Duel?, collection: CollectionState) {
     val r = p.round
     val k = LocalScale.current
     if (p.phase == Phase.INTRO) {
-        Lesson(r, settings.reduced, model::acknowledge)
+        Lesson(r, settings.reduced, model::acknowledge, duel = match != null)
         return
     }
     if (p.phase == Phase.READY) {
         Poster {
-            Label(if (r.practice) "PRACTICE" else if(p.dailyDay != null) "DAILY   ${r.number}/10" else "ROUND  ${r.number}", 29)
-            Label(if (r.trick == Trick.PLAIN) "READY?" else r.title, minOf(54,540/r.title.length), headline = true)
-            Label(when (r.trick) {
+            Label(if (match != null) "DUEL  ${r.number}/5" else if (r.practice) "PRACTICE" else if(p.dailyDay != null) "DAILY   ${r.number}/10" else "ROUND  ${r.number}", 29)
+            Label(if (r.mystery) "MYSTERY!" else if (r.trick == Trick.PLAIN) "READY?" else r.title, minOf(54,540/r.title.length), headline = true)
+            Label(if (r.mystery) "Watch for the object" else when (r.trick) {
                 Trick.PLAIN -> if (r.number == 2) "Go past zero and lose a life" else "Tap just before zero"
                 Trick.MEMORY_TARGET -> "REMEMBER  ${r.target}"
                 else -> r.cue()
@@ -38,14 +35,17 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
     }
     val timer = model.time
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().zIndex(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height((24 * k).dp))
             Row(Modifier.fillMaxWidth(.9f), horizontalArrangement = Arrangement.SpaceBetween) {
                 if (r.practice) {
-                    Label("PRACTICE", 21)
-                    Label("NO RECORDS", 21)
+                    Label(if (match == null) "PRACTICE" else "DUEL  ${r.number}/5", 21)
+                    Label(if (match == null) "NO RECORDS" else "${match.score(match.taps)} TOTAL", 21)
                 } else {
                     Label("♥".repeat(p.run.lives) + "♡".repeat(3 - p.run.lives), 24,
+                        Modifier.clearAndSetSemantics {
+                            contentDescription = if (p.run.lives == 1) "1 life left" else "${p.run.lives} lives left"
+                        },
                         color = if (r.trick == Trick.PLAIN) red else LocalContentColor.current)
                     Label(if (p.dailyDay != null) "DAILY ${r.number}/10" else "ROUND ${r.number}", 21)
                     Label("${p.run.score} PTS", 21)
@@ -69,15 +69,41 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
             }
             val late by remember(r) { derivedStateOf { !r.hidden(timer.longValue) && timer.longValue < 0 } }
             Label(if (late) "TOO LATE" else "TAP ANYWHERE", 20)
+            val rival = match?.rival?.getOrNull(r.number-1)
+            if (r.practice && match == null && r.boss == null && r.ghost == null) {
+                val best = collection.records[r.trick]?.bestUs
+                if (best != null) {
+                    val passed by remember(r,best) { derivedStateOf { timer.longValue <= best } }
+                    Label(if (passed) "BEST TAP  •  NOW" else "YOUR BEST  •  ${precision(best)}", 16)
+                }
+            }
+            if (rival != null && rival >= 0) {
+                val passed by remember(r) { derivedStateOf { model.elapsedMs.longValue >= rival } }
+                Label(if (passed) "GHOST TAPPED" else "RACING GHOST", 17)
+            }
+            if (settings.jumpScares && r.ghost != null) {
+                val spot = r.ghost.spot
+                Box(Modifier.fillMaxWidth().weight(1f).padding((16 * k).dp),
+                    contentAlignment = BiasAlignment(spot.x, spot.y)) {
+                    Ghost(r.ghost, model.elapsedMs, settings.reduced, Modifier.size((132 * k).dp))
+                }
+            }
         }
+        if (settings.jumpScares && r.ghost != null)
+            DistractionOverlay(r.ghost, model.elapsedMs, settings.reduced)
         if (r.trick == Trick.PLAIN) {
-            val nervous by remember { derivedStateOf { timer.longValue <= 2_000_000 } }
+            val nervous by remember(p.run.combo) { derivedStateOf {
+                timer.longValue <= 2_000_000 + p.run.combo.coerceAtMost(4) * 600_000L
+            } }
             val still = settings.reduced || !ValueAnimator.areAnimatorsEnabled()
             Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().height((340 * k).dp).clipToBounds()) {
                     // Move one cached layer without measuring the screen on every frame.
                     Column(Modifier.graphicsLayer {
                         val fraction = (timer.longValue / (r.curve.startMs * 1000f)).coerceIn(0f, 1f)
+                        if (!still && p.run.combo > 0) {
+                            rotationZ = kotlin.math.sin(timer.longValue / 53000f) * p.run.combo.coerceAtMost(4)
+                        }
                         translationY = ((if (still) 128f else 162 * (1 - fraction)) * k).dp.toPx()
                     }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Clock(false, Modifier.size((160 * k).dp), nervous = nervous)
@@ -97,7 +123,7 @@ fun Countdown(p: Play, model: PlayModel, settings: Settings) {
 }
 
 @Composable
-private fun Digits(height: Int, value: () -> String) {
+internal fun Digits(height: Int, value: () -> String) {
     val resources = androidx.compose.ui.platform.LocalResources.current
     val color = LocalContentColor.current
     val font = (height * LocalScale.current).dp
@@ -121,79 +147,6 @@ private fun Digits(height: Int, value: () -> String) {
         }
         for (i in centers.indices) {
             drawContext.canvas.nativeCanvas.drawText(text, i, i + 1, centers[i] * paint.textSize, baseline, paint)
-        }
-    }
-}
-
-@Composable
-fun Outcome(p: Play, settings: Settings, next: () -> Unit, leave: () -> Unit) {
-    val result = checkNotNull(p.result)
-    val us = result.remainingUs
-    val won = result.rating == Rating.PERFECT
-    val lost = result.rating == Rating.LATE
-    val title = when {
-        us == null -> "TIME’S UP!"
-        us == 0L -> if (p.round.targetMs > 0) "ON TARGET!" else "ON ZERO!"
-        lost && us >= -20000 -> "SO CLOSE!"
-        lost -> "TOO LATE"
-        result.rating == Rating.EARLY -> "TOO EARLY"
-        else -> result.rating.name + "!"
-    }
-    val progress = remember(p.round) { Animatable(0f) }
-    LaunchedEffect(p.round) {
-        if (!settings.reduced && ValueAnimator.areAnimatorsEnabled()) progress.animateTo(1f, tween(if (lost) 300 else 200))
-    }
-    Poster {
-        Label(title, 58, Modifier.rotate(-4f), true)
-        if (us != null) {
-            Box(Modifier.graphicsLayer {
-                val t = progress.value
-                if (lost) translationX = 10.dp.toPx() * sin(25f * t) * (1 - t)
-                else {
-                    scaleX = 1 + .15f * sin(Math.PI.toFloat() * t)
-                    scaleY = scaleX
-                }
-            }) {
-                val value = if (p.round.targetMs > 0 && !lost) p.round.face(us) else formatTime(us)
-                Label(value, if (lost) 45 else 112, headline = true)
-            }
-        }
-        if (won && p.round.targetMs == 0L) Label(precision(us), 21)
-        if (p.round.targetMs > 0) {
-            val detail = if (us != null && us >= 0) "   •   ${precision(us)} TO GO" else ""
-            Label("TARGET  ${p.round.target}$detail", 17)
-        }
-        Label(if (p.round.practice) "PRACTICE" else if (lost) "LIVES LEFT   ${p.run.lives}" else "+${result.points} PTS", 31)
-        if (won && !p.round.practice) Label("COMBO ×${p.run.combo}", 24, modifier = Modifier.background(ink, CircleShape)
-            .padding(horizontal = 20.dp, vertical = 6.dp), color = Color.White)
-        Clock(won, Modifier.size((175 * LocalScale.current).dp), lost = lost)
-        if (p.round.practice) {
-            Action("TRY AGAIN", next)
-            TextButton(leave) { Label("COLLECTION",19,color=ink) }
-        } else if (lost && p.run.lives > 0 && !p.lastDaily) Action("NEXT ROUND", next)
-    }
-}
-
-@Composable
-fun Rays(combo: Int, reduced: Boolean) {
-    val burst = remember { Animatable(0f) }
-    LaunchedEffect(Unit) {
-        if (!reduced && ValueAnimator.areAnimatorsEnabled()) burst.animateTo(1f, tween(720))
-    }
-    Canvas(Modifier.fillMaxSize()) {
-        val count = 10 + combo * 2
-        val radius = size.maxDimension
-        val bounds = Size(radius * 2, radius * 2)
-        repeat(count) {
-            val angle = it * 360f / count + burst.value * 14
-            if (burst.value > 0f) {
-                val rad = Math.toRadians(angle.toDouble())
-                val distance = size.width * (.12f + burst.value * .55f)
-                drawCircle(if (it%2 == 0) ink else yellow, (1-burst.value)*10.dp.toPx(),
-                    center + Offset(kotlin.math.cos(rad).toFloat(),sin(rad).toFloat())*distance)
-            }
-            drawArc(Color.White.copy(alpha = .13f), angle, 150f / count,
-                true, center - Offset(radius, radius), bounds)
         }
     }
 }

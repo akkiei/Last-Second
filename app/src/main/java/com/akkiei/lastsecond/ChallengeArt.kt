@@ -23,6 +23,13 @@ val Round.backdrop: Color get() = when (trick.family) {
     Family.DECEPTION -> pink
     Family.MOTION -> sea
     Family.TARGET -> Color(0xffffab50)
+    Family.CONTACT -> when (trick) {
+        EGG_DROP, SHARK_ATTACK, ALIEN_ABDUCTION -> Color(0xff89e5fa)
+        EMERGENCY_BRAKE, LAST_FLAME, BOMB_SQUAD -> Color(0xffffc477)
+        BALLOON_BURST, GUILLOTINE, MAGNETIC_PULL -> Color(0xff7de7c1)
+        FIST_BUMP -> Color(0xffffcf54)
+        else -> Color(0xffcfbbff)
+    }
     Family.VISUAL -> Color(0xffc4b1ff)
 }
 
@@ -171,6 +178,9 @@ private class Brush(val paint: Paint) {
                 repeat(8) { rotate(it*45f,p) { drawLine(red,p+Offset(0f,-15f),p+Offset(0f,-28f),4f,StrokeCap.Round) } }
                 drawCircle(gold,13f,p); drawCircle(paper,7f,p)
             }
+            EGG_DROP, FIST_BUMP, BUBBLE_POP, BOMB_SQUAD, EMERGENCY_BRAKE, SHARK_ATTACK,
+            GUILLOTINE, BALLOON_BURST, RISING_WATER, ALIEN_ABDUCTION, MAGNETIC_PULL,
+            BLACK_HOLE, LAST_FLAME -> drawContact(t, t.contactProgress(progress))
             FALLING_CLOCK -> {
                 finishLine(278f)
                 val p = Offset(170f,43+195*progress*progress)
@@ -282,7 +292,7 @@ private class Brush(val paint: Paint) {
                 }
             }
         }
-        if (late && (t.family == Family.VISUAL || t == DECOY_TARGET || t == FOG)) {
+        if (late && (t.family == Family.VISUAL || t.family == Family.CONTACT || t == DECOY_TARGET || t == FOG)) {
             panel(170f,150f,166f,86f,red)
             word("LATE",170f,150f,48f)
         }

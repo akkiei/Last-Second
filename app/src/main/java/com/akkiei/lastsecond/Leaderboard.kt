@@ -14,7 +14,7 @@ import com.akkiei.lastsecond.game.Phase
 internal interface ClassicBoard {
     fun player(reply: (String?) -> Unit)
     fun submit(points: Long)
-    suspend fun open(): Boolean
+    suspend fun open(weekly: Boolean = false): Boolean
 }
 
 // Keep only the run owner's ID in memory. Never upload the device-wide high score.
@@ -47,20 +47,22 @@ internal fun LeaderboardButton(board: ClassicBoard, account: @Composable () -> P
     }
     if (dialog) {
         val scope = rememberCoroutineScope()
+        var weekly by remember { mutableStateOf(false) }
         var opening by remember { mutableStateOf(false) }
         AlertDialog(onDismissRequest = { dialog = false }, containerColor = yellow,
-            title = { Text("CLASSIC  •  ALL TIME", fontFamily = anton) },
+            title = { Text("CLASSIC RANKINGS", fontFamily = anton) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Your top completed Classic score competes worldwide. Only public Play Games profiles appear.")
                     val session = account()
                     if (session != null) ProfilePanel(session)
                     if (session?.status == ProfileStatus.CONNECTED) {
+                        Toggle("This week only", weekly) { weekly = it }
                         Button(enabled = !opening, onClick = {
                             opening = true
                             failed = false
                             scope.launch {
-                                val success = board.open()
+                                val success = board.open(weekly)
                                 opening = false
                                 failed = !success
                                 if (success) dialog = false

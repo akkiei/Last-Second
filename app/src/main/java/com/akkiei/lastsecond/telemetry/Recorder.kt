@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 class Recorder(private val player: Int) {
-    private val runId = UUID.randomUUID().toString()
+    val runId = UUID.randomUUID().toString()
     private var restarts = 0
 
     fun restart() { restarts++ }

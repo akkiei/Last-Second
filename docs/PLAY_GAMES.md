@@ -1,6 +1,6 @@
 # Google Play Games profiles
 
-**0.13.0:** sign-in and the guest prompt are on. The leaderboard is off through `leaderboardEnabled=false` in [gradle.properties](../gradle.properties). The comment there lists the steps for turning it on.
+**0.14.0 on Play and 0.17.0 locally** — sign-in and the guest prompt are on. The leaderboard is off through `leaderboardEnabled=false` in [gradle.properties](../gradle.properties). The comment there lists the steps for turning it on.
 
 The optional [Play Games Services v2 integration](https://developer.android.com/games/pgs/android/android-signin) supports existing profiles and profile creation. Google handles the account flow. The game never asks for a password. Personal records, Daily Challenge, mastery and tester slots stay local and are shared across accounts on this installation. Connecting a profile does not enable cloud saves.
 
@@ -10,6 +10,11 @@ The optional [Play Games Services v2 integration](https://developer.android.com/
 2. Add an Android credential in Play Games Services and link the Android OAuth client. For the local playtest use package `com.akkiei.lastsecond` and certificate SHA-1 `6B:36:B5:26:6D:66:7F:B9:1A:F8:A2:74:6F:B1:F3:AC:40:9D:73:9C`. Other signing keys need their own credentials. For Play distribution register the Play app signing certificate.
 3. Add the phone's Google account to **Play Games Services → Testers** and to the consent screen's test audience if applicable. Allow time for access to propagate. Keep the game unpublished while testing.
 4. Copy the numeric **Game services project ID** shown under the game name on Configuration. No client secret, access token or keystore is needed.
+
+## Verified package and signing pairs
+
+- The Play Store installation of 0.14.0 (10) signed in on Nothing A001T with `com.akkiei.lastsecond` and SHA-1 `6F:83:65:68:2C:DA:31:F2:08:3C:01:E1:49:19:3A:9C:AF:40:BB:46`.
+- The separate `com.akkiei.lastsecond.debug` installation returned `DEVELOPER_ERROR`. For debug sign-in, link a separate Android credential under project `1065100938349` with that package and the local debug certificate listed above. Keep the Play credential intact. Check the certificate again on other development machines.
 
 ## Enable and verify
 
@@ -21,7 +26,7 @@ The supplied project ID and Classic leaderboard ID are configured in [gradle.pro
 
 Use `./gradlew -PofflineOnly=true :app:assemblePlaytest` to omit the SDK and profile controls. Both commands write to the same output path.
 
-- With an existing profile, launch the game and check **Settings → Google Play Games** for signed-in status.
+- With an existing profile, launch the game and check **Settings → Google Play Games** for signed-in status and a greeting with the Play Games display name. If the name is unavailable, signed-in status should still appear. Switch accounts and reopen Settings to check that the old greeting has cleared.
 - With no profile, verify that gameplay starts without a creation prompt. Choose **Sign in or create profile** from Settings. Cancel, retry and complete the Google flow.
 - Check offline startup, reconnect, account switching, and returning from the system profile screen. Confirm scores and tester slots remain local. Check the installed signing certificate and tester access if sign-in fails.
 - Before distributing a configured build, review SDK data handling, update the privacy notice and Data safety answers, and verify credentials on an internal Play track.

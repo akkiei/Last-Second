@@ -25,6 +25,8 @@ class GameEngine(
         private set
     var result: Result? = null
         private set
+    var timing = checkpoint?.timing ?: Timing()
+        private set
     var perfects = checkpoint?.perfects ?: 0
         private set
     var bestCombo = checkpoint?.bestCombo ?: 0
@@ -56,7 +58,7 @@ class GameEngine(
             Phase.INTRO -> Unit
             Phase.READY -> if (elapsed >= round.readyMs) enter(Phase.RUNNING, nowMs)
             Phase.RUNNING -> if (elapsed >= round.curve.zeroAtMs + 300) finish(null, nowMs)
-            Phase.RESULT -> if (elapsed >= 1200 && !needsNextButton()) advance(nowMs)
+            Phase.RESULT -> if (elapsed >= 1200 && !needsNextButton) advance(nowMs)
             Phase.GAME_OVER -> Unit
         }
     }
@@ -73,15 +75,15 @@ class GameEngine(
                 }
                 finish(if (inWindow) remainingUs(downMs) else null, deliveredMs)
             }
-            Phase.RESULT -> if (!needsNextButton() && downMs - phaseStart >= 400) advance(deliveredMs)
+            Phase.RESULT -> if (!needsNextButton && downMs - phaseStart >= 400) advance(deliveredMs)
             else -> Unit
         }
     }
 
-    private fun needsNextButton() = round.practice || (result?.rating == Rating.LATE && run.lives > 0 && !finalDailyRound)
+    val needsNextButton get() = round.practice || (run.lives > 0 && !finalDailyRound)
 
     fun nextButton(nowMs: Long) {
-        if (phase == Phase.RESULT && needsNextButton() && nowMs - phaseStart >= 400) advance(nowMs)
+        if (phase == Phase.RESULT && needsNextButton && nowMs - phaseStart >= 400) advance(nowMs)
     }
 
     fun resume(nowMs: Long) {
@@ -92,7 +94,7 @@ class GameEngine(
         val rating = timeUs?.let(round::classify) ?: Rating.LATE
         val base = run.after(rating)
         val updated = if (round.boss == null) base else base.copy(score = base.score + (base.score - run.score))
-        result = Result(timeUs, rating, updated.score - run.score)
+        result = Result(timeUs, rating, updated.score - run.score).also { timing = timing.add(it) }
         if (rating == Rating.PERFECT) perfects++
         bestCombo = maxOf(bestCombo, updated.combo)
         if (timeUs != null && timeUs >= 0) closestUs = minOf(closestUs ?: timeUs, timeUs)
@@ -109,7 +111,7 @@ class GameEngine(
 
     fun checkpoint(): DailyProgress {
         check(result != null)
-        return DailyProgress(checkNotNull(dailyDay), round.number, run, perfects, bestCombo, closestUs)
+        return DailyProgress(checkNotNull(dailyDay), round.number, run, perfects, bestCombo, closestUs, timing)
     }
 
     private fun advance(nowMs: Long) {

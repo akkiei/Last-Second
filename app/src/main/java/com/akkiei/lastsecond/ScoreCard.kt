@@ -16,7 +16,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.*
 
 data class CardScore(val day: Long, val score: Int, val closest: Long?, val rounds: Int,
-                     val perfects: Int, val daily: Boolean, val continued: Boolean = false)
+                     val perfects: Int, val daily: Boolean, val continued: Boolean = false, val duel: Boolean = false)
 
 private const val DARK = 0xff17131f.toInt()
 private const val GOLD = 0xffffcb1f.toInt()
@@ -92,6 +92,7 @@ class PosterArt(context: Context) {
             drawRoundRect(50f,50f,1030f,1300f,65f,65f,paint)
             text("LAST SECOND",540f,163f,107f,850f,GOLD,true)
             val label = when {
+                result.duel -> "FRIEND DUEL"
                 result.daily -> "DAILY CHALLENGE"
                 result.continued -> "CLASSIC  •  CONTINUED"
                 else -> "CLASSIC"
@@ -131,11 +132,11 @@ fun shareIntent(context: Context, result: CardScore): Intent {
 }
 
 @Composable
-fun ShareScore(result: CardScore) {
+fun ShareScore(result: CardScore, withIcon: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    TextButton(enabled = !busy, onClick = {
+    TextButton(enabled = !busy, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = ink), onClick = {
         busy = true
         scope.launch {
             try {
@@ -145,5 +146,8 @@ fun ShareScore(result: CardScore) {
             catch (e: Exception) { Toast.makeText(context,"Couldn’t share this score",Toast.LENGTH_SHORT).show() }
             finally { busy = false }
         }
-    }) { Label(if (busy) "PREPARING…" else "SHARE SCORE",20,color=ink) }
+    }) {
+        if (withIcon) ButtonGlyph(R.drawable.ic_share, 20)
+        Label(if (busy) "PREPARING…" else "SHARE SCORE", if (withIcon) 17 else 20, color = ink)
+    }
 }

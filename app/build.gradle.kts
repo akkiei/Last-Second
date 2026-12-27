@@ -43,11 +43,13 @@ android {
         applicationId = "com.akkiei.lastsecond"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "0.14.0"
+        versionCode = 13
+        versionName = "0.17.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        // Separate ID so debug can sit beside the Play install. Google sign-in needs its own credential for this ID.
+        getByName("debug") { applicationIdSuffix = ".debug" }
         create("adsTest") {
             initWith(getByName("debug"))
             applicationIdSuffix = ".adstest"

@@ -18,6 +18,19 @@ class Feedback(context: Context) {
     private val buzz = pool.load(context, R.raw.buzz, 1)
     private val pop = pool.load(context, R.raw.pop, 1)
     private val shift = pool.load(context, R.raw.shift, 1)
+    private val scareSounds = ScareSound.entries.associateWith { sound ->
+        val resource = when (sound) {
+            ScareSound.SNARL -> R.raw.snarl
+            ScareSound.WAIL -> R.raw.wail
+            ScareSound.SCRAPE -> R.raw.scrape
+            ScareSound.HISS -> R.raw.hiss
+        }
+        pool.load(context, resource, 1)
+    }
+    private val heart = pool.load(context, R.raw.decoy_pulse, 1)
+    private val voice = pool.load(context, R.raw.decoy_countdown, 1)
+    private var scareStream = 0
+    private var lastElapsed = -1L
     private var last = Long.MAX_VALUE
 
     private fun play(id: Int, rate: Float = 1f, level: Float = .65f) {
@@ -25,6 +38,7 @@ class Feedback(context: Context) {
     }
 
     fun ready(trick: Trick, s: Settings) {
+        lastElapsed = -1L
         last = Long.MAX_VALUE
         if (s.audio) when (trick) {
             Trick.PLAIN -> Unit
@@ -35,11 +49,30 @@ class Feedback(context: Context) {
         }
     }
 
-    fun tick(r: Round, us: Long, s: Settings) {
+    fun tick(r: Round, us: Long, elapsedMs: Long, s: Settings) {
+        val previousMs = lastElapsed
+        lastElapsed = elapsedMs
         val previous = last
         last = us
-        if (!s.audio || us <= 0 || r.trick.family == Family.VISIBILITY || r.has(Trick.BLINK) || r.has(Trick.MISSING_DIGITS)) return
-        if (previous == Long.MAX_VALUE) return
+        if (us <= 0) return
+        if (s.jumpScares && r.ghost?.starts(previousMs, elapsedMs) == true) {
+            val effect = when (r.ghost.visual) {
+                ScareVisual.HEARTBEAT -> heart
+                ScareVisual.COUNTDOWN -> voice
+                ScareVisual.FALSE_TAP -> click
+                ScareVisual.GAME_OVER -> buzz
+                ScareVisual.CONGRATS -> bell
+                else -> scareSounds.getValue(r.ghost.sound)
+            }
+            if (s.audio) scareStream = pool.play(effect, .55f, .55f, 1, 0, 1f)
+            if (s.haptic && vibrator?.hasVibrator() == true) {
+                vibrator.vibrate(if (r.ghost.visual == ScareVisual.FALSE_TAP)
+                    VibrationEffect.createOneShot(16, 70) else VibrationEffect.createOneShot(55, 180))
+            }
+            return
+        }
+        if (!s.audio || previous == Long.MAX_VALUE || r.trick.family == Family.VISIBILITY ||
+            r.trick.family == Family.CONTACT || r.has(Trick.BLINK) || r.has(Trick.MISSING_DIGITS)) return
         val step = if (us <= 2_000_000) 500_000 else 1_000_000
         when {
             r.shifted(us) && !r.shifted(previous) -> play(shift)
@@ -48,6 +81,7 @@ class Feedback(context: Context) {
     }
 
     fun result(result: Result, combo: Int, s: Settings) {
+        if (scareStream != 0) pool.stop(scareStream)
         if (s.audio) {
             if (result.remainingUs != null) play(click)
             when (result.rating) {
@@ -64,6 +98,11 @@ class Feedback(context: Context) {
                 else -> VibrationEffect.createOneShot(16, 70)
             })
         }
+    }
+
+    fun silence() {
+        pool.autoPause()
+        vibrator?.cancel()
     }
 
     fun release() = pool.release()

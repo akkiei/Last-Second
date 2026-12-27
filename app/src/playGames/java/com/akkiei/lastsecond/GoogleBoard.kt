@@ -35,9 +35,9 @@ internal fun rememberClassicBoard(): ClassicBoard? {
                 rankings.submitScore(id, points)
             }
 
-            override suspend fun open(): Boolean {
+            override suspend fun open(weekly: Boolean): Boolean {
                 val intent = suspendCancellableCoroutine<Intent?> { continuation ->
-                    rankings.getLeaderboardIntent(id, LeaderboardVariant.TIME_SPAN_ALL_TIME,
+                    rankings.getLeaderboardIntent(id, if (weekly) LeaderboardVariant.TIME_SPAN_WEEKLY else LeaderboardVariant.TIME_SPAN_ALL_TIME,
                         LeaderboardVariant.COLLECTION_PUBLIC).addOnCompleteListener { task ->
                         continuation.resume(if (task.isSuccessful) task.result else null)
                     }

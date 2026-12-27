@@ -6,9 +6,35 @@ import org.junit.Test
 class ProfileSessionTest {
     private val requests = mutableListOf<Boolean>()
     private val callbacks = mutableListOf<(Boolean) -> Unit>()
-    private val profile = ProfileSession { interactive, finish ->
+    private val names = mutableListOf<(String?) -> Unit>()
+    private val profile = ProfileSession(loadName = { names += it }) { interactive, finish ->
         requests += interactive
         callbacks += finish
+    }
+
+    @Test fun accountChangeClearsNameAndRejectsLateReplies() {
+        profile.check()
+        callbacks.last()(true)
+        profile.check()
+        callbacks.last()(true)
+        names.last()("  Nova  ")
+        names.first()("Old player")
+        assertEquals("Nova", profile.displayName)
+        profile.check()
+        assertEquals(null, profile.displayName)
+        callbacks.last()(false)
+        assertEquals(2, names.size)
+        assertEquals(ProfileStatus.GUEST, profile.status)
+    }
+
+    @Test fun missingNameDoesNotUndoAuthentication() {
+        for (name in listOf(null, "   ")) {
+            profile.check()
+            callbacks.last()(true)
+            names.last()(name)
+            assertEquals(ProfileStatus.CONNECTED, profile.status)
+            assertEquals(null, profile.displayName)
+        }
     }
 
     @Test fun existingProfileNeedsNoManualPrompt() {

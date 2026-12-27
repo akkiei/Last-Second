@@ -2,7 +2,7 @@ package com.akkiei.lastsecond.game
 
 import com.akkiei.lastsecond.game.Family.*
 
-enum class Family { CLASSIC, TIME, VISIBILITY, DECEPTION, MOTION, TARGET, VISUAL }
+enum class Family { CLASSIC, TIME, VISIBILITY, DECEPTION, MOTION, TARGET, VISUAL, CONTACT }
 
 enum class Trick(val family: Family, val icon: String, val rule: String, val cue: String) {
     PLAIN(CLASSIC, "0", "Stop as close to zero as you can. Go past it and lose a life.", "Tap just before zero"),
@@ -35,10 +35,26 @@ enum class Trick(val family: Family, val icon: String, val rule: String, val cue
     FUSE(VISUAL, "✦", "Follow the spark along the fuse. Stop just before it reaches the end.", "Before the spark hits"),
     FALLING_CLOCK(VISUAL, "↓", "The clock drops toward the floor. Stop just before it touches the stripes.", "Before impact"),
     RADAR(VISUAL, "◴", "The needle makes one clockwise sweep. Stop as it returns to the top marker.", "Before the red line"),
-    CLOSING_WALLS(VISUAL, "▶◀", "The walls are closing. Stop when the gap is tiny, before they touch.", "Before the walls touch");
+    CLOSING_WALLS(VISUAL, "▶◀", "The walls are closing. Stop when the gap is tiny, before they touch.", "Before the walls touch"),
+    EGG_DROP(CONTACT, "🥚", "The egg falls faster as it drops. Tap when just a sliver of air remains above the pan.", "Tap just before landing"),
+    FIST_BUMP(CONTACT, "🥊", "Both gloves move in. Watch the gap between the knuckles and tap just before they touch.", "Tap before the gloves touch"),
+    BUBBLE_POP(CONTACT, "🫧", "The bubble grows toward the pin. Tap when its top edge is just below the point.", "Tap just before it pops"),
+    BOMB_SQUAD(CONTACT, "💣", "Watch the last red segment shrink. Tap before the bomb runs out of power.", "Before the red bar empties"),
+    EMERGENCY_BRAKE(CONTACT, "🚗", "Brake with the tiniest gap between the front bumper and the wall.", "Brake before the wall"),
+    SHARK_ATTACK(CONTACT, "🦈", "Watch the shark gain on the swimmer. Tap before its nose reaches the feet.", "Before the shark catches up"),
+    GUILLOTINE(CONTACT, "🍉", "The blade drops faster as it falls. Tap just above the watermelon.", "Save the melon"),
+    BALLOON_BURST(CONTACT, "🎈", "The balloon stretches towards the dotted ring. Tap just before it fills the ring.", "Stay inside the ring"),
+    RISING_WATER(CONTACT, "🌊", "Watch the surface climb. Tap when it is a hair below the top of the glass.", "Before it spills"),
+    ALIEN_ABDUCTION(CONTACT, "🛸", "The beam pulls the cow up. Tap before its horns reach the ship.", "Save the cow"),
+    MAGNETIC_PULL(CONTACT, "🧲", "The magnets speed up as they approach. Tap just before the poles meet.", "Before the magnets touch"),
+    BLACK_HOLE(CONTACT, "🪐", "Watch the rocket spiral inward. Tap before its nose crosses the black edge.", "Escape the black hole"),
+    LAST_FLAME(CONTACT, "🕯", "Watch the candle shrink. Tap before the wax reaches the black base.", "Before the wax runs out");
 
     val title = name.replace('_', ' ')
-    companion object { val challenges = entries.filter { it != PLAIN } }
+    companion object {
+        val challenges = entries.filter { it != PLAIN }
+        val maxStars = challenges.size * 3
+    }
 }
 
 enum class Boss(val main: Trick, val modifier: Trick) {
@@ -57,7 +73,11 @@ enum class Boss(val main: Trick, val modifier: Trick) {
 }
 
 data class Mastery(val attempts: Int = 0, val stars: Int = 0, val bestUs: Long? = null,
-                   val hardSeen: Boolean = false) {
+                   val hardSeen: Boolean = false, val recent: String = "") {
+    // Local mastery only. E = early, L = late or missed, S = scored.
+    val misses get() = recent.count { it != 'S' }
+    val needsHelp get() = recent.length >= 3 && misses * 2 > recent.length
+    val readyForHard get() = recent.isEmpty() || (!needsHelp && recent.count { it == 'S' } >= 2)
     fun after(r: Round, result: Result): Mastery {
         val earned = when (result.rating) {
             Rating.PERFECT -> 3
@@ -66,8 +86,13 @@ data class Mastery(val attempts: Int = 0, val stars: Int = 0, val bestUs: Long? 
             else -> 0
         }
         val stop = result.remainingUs?.takeIf { it >= 0 }
+        val mark = when (result.rating) {
+            Rating.LATE -> "L"
+            Rating.EARLY -> "E"
+            else -> "S"
+        }
         return Mastery(attempts + 1, maxOf(stars, earned),
-            listOfNotNull(bestUs, stop).minOrNull(), hardSeen || r.hard)
+            listOfNotNull(bestUs, stop).minOrNull(), hardSeen || r.hard, (recent + mark).takeLast(6))
     }
 }
 
@@ -81,4 +106,19 @@ data class CollectionState(
 ) {
     val stars get() = records.values.sumOf { it.stars }
     val discovered get() = records.keys.count { it != Trick.PLAIN }
+}
+
+// Historical attempts predate these counters. Only describe observed outcomes.
+fun CollectionState.tip(): String? {
+    val sample = records.filterValues { it.recent.length >= 3 }
+    val (trick, m) = sample.maxByOrNull { it.value.misses.toFloat()/it.value.recent.length } ?: return null
+    val early = m.recent.count { it == 'E' }
+    val late = m.misses - early
+    val n = m.recent.length
+    return when {
+        m.misses == 0 -> "${trick.title} • You scored on all $n recent attempts."
+        early > late -> "${trick.title} • $early of your last $n taps were early. Wait a little longer."
+        late > early -> "${trick.title} • Late or missed on $late of your last $n attempts. Try tapping sooner."
+        else -> "${trick.title} • You scored on ${n-m.misses} of your last $n attempts. Try the demo in Challenges."
+    }
 }

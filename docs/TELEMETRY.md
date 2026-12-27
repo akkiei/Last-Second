@@ -1,6 +1,6 @@
-# Playtest telemetry · 0.11.0
+# Playtest telemetry · 0.17.0
 
-From Home, tap **Stats**. Choose one of five numbered tester slots before handing over the phone. Reuse the same slot for that person. Tester slots separate playtest history only. The game still shares high scores, settings and closest stop.
+From Home, tap **Settings → Playtest stats**. On release builds use **Settings → Local round history**. The separate **Best** trophy opens My Records. Best, Closest and the Classic Top 10 work even when logging is off and are shared across tester slots. Choose one of five numbered tester slots before handing over the phone. Reuse the same slot for that person. Tester slots separate playtest history only. The game still shares high scores, settings and closest stop.
 
 | By challenge and difficulty | By round number |
 | --- | --- |
@@ -25,9 +25,11 @@ These examples show emulator test events only. No earlier gameplay can be recons
 ```sh
 python3 tools/playtest_report.py playtest-data/*/*.csv > playtest-data/challenges.csv
 python3 tools/playtest_report.py --by-round playtest-data/*/*.csv > playtest-data/rounds.csv
+python3 tools/playtest_report.py --runs playtest-data/*/*.csv > playtest-data/runs.csv
+python3 tools/playtest_report.py --offers playtest-data/*/*.csv > playtest-data/offers.csv
 ```
 
-The report deduplicates overlapping exports by random run ID and round. It separates builds, challenges and tiers and shows both individual and pooled results. The first3 and later groups count completed attempts in input order. All includes exits as a separate count. Median absolute timing error uses recorded taps only. A blank rate means no completed attempts.
+The report deduplicates overlapping exports by device folder, tester slot, random run ID and round. It separates builds, challenges and tiers and shows both individual and pooled results. The first3 and later groups count completed attempts in input order. All includes exits as a separate count. Median absolute timing error uses recorded taps only. A blank rate means no completed attempts.
 
 ## Data and limits
 
@@ -44,3 +46,18 @@ Version 0.10.0 uses the standalone challenge name or a BOSS_ identifier in the c
 ## Comparing 0.11.0
 
 Daily Challenge and practice do not contribute to classic difficulty stats. In builds with ads, challenge keys after a rewarded continue have the prefix `CONTINUED_`. Compare ordinary runs separately. For Blackout, compare early stops, losses and Good+ by build, difficulty and tester. The new counted demonstration is only visible in lessons. Include first encounters for the clearest comparison.
+
+## Reading the run report
+
+Each build has per-slot and pooled results. A player means a device alias and tester slot. The first round supplies the local start date. `days_with_replays` counts player-days with at least two observed starts. `multi_day_players` counts slots active on multiple dates. These describe the exported sample only.
+
+Runs missing their first round or an intermediate round count only as incomplete. Contiguous runs without an ending count as starts and incomplete. Explicit exits stay separate from zero-life endings. Median length includes only observed game overs. A continue requires a recorded CONTINUED_ round, so a reward followed immediately by closing the app may go uncounted.
+
+## Reading the offers report
+
+In 0.15.0, logging adds an events column to Classic rounds. Older rows stay readable and have no flags. The report merges flags from overlapping exports and counts each type once per round. Multiple attempts on the same game-over screen therefore count once per type. All figures are local observations, unsuitable for billing.
+
+- `eligible` counts Classic losses beyond round five with the feature enabled. `ads_off` counts equivalent losses in builds without ads. `no_offer_observed` means an eligible loss with no visible offer recorded. It cannot establish why an offer was absent.
+- `offer` indicates that the button appeared. `opt_in` means the player chose the ad. `impression`, `dismissed`, `show_failed` and `earned` record SDK callbacks. Dismissal alone does not tell you whether the ad was skipped.
+- `resumed` counts accepted continues. Use the run report to check for subsequent recorded gameplay. `play_again` counts immediate Classic restarts from the results screen, including rounds without an offer.
+- History stays on the device. Turning off logging prevents recording on subsequent runs. There are no advertising IDs, profile names, revenue data or automatic uploads in this report.

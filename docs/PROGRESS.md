@@ -1,6 +1,6 @@
 # Last Second development tracker
 
-Updated 25 December 2026. Continue development without routine approval stops. Flag material decisions and release risks.
+Updated 27 December 2026. Continue development without routine approval stops. Flag material decisions and release risks.
 
 | Phase | Status | Exit criteria |
 | --- | --- | --- |
@@ -8,11 +8,11 @@ Updated 25 December 2026. Continue development without routine approval stops. F
 | 2 · Timing and scoring | Complete | Pure Kotlin engine passes threshold, combo, curve, delayed touch and seeded picker tests |
 | 3 · Plain prototype | Playable · human review pending | First finger down stops a real timer. Three people try repeated rounds |
 | 4 · Full run | Implemented | Three lives, results, restart, personal records and saved best survive relaunch |
-| 5 · Tricks | Implemented | 30 challenges in six families, first-time instructions and 10 boss combinations |
+| 5 · Tricks | Implemented | 43 challenges, first-time instructions and 10 boss combinations |
 | 6 · Feedback | Implemented · hardware check pending | Short effects, vibrations, independent persistent switches and muted play |
 | 7 · Art and motion | Implemented · visual review pending | Final mascot, floor, typography, effects and reduced motion reviewed |
-| 8 · Tuning | In progress | Five playtesters, physical phones at different refresh rates, interruption and performance checks |
-| 9 · Release | Preparation only | Review current store requirements, signing, licensed assets and bundle. Separate approval before publishing |
+| 8 · Tuning | Emulator and A001T checks passed, player evidence pending | Five playtesters, physical phones at different refresh rates, interruption and performance checks |
+| 9 · Release | Closed testing on 0.14.0, local development on 0.17.0 | Review current store requirements, signing, licensed assets and bundle. Separate approval before publishing |
 
 ## Decisions
 
@@ -144,13 +144,121 @@ Added [Google Groups setup and tester invitation](CLOSED_TESTING.md). Group crea
 
 | Step | Status |
 | --- | --- |
-| 1. Play Games sign-in | Working for local builds. Verify on a Play install. |
+| 1. Play Games sign-in | Signed in on the Play-installed 0.14.0 on Nothing A001T. Separate debug credential pending. |
 | 2. Worldwide leaderboard | Off for this release. See LEAD-01 in the backlog. |
-| 3. Store listing | Files in `docs/store/upload`. Console entry pending. |
-| 4. Privacy policy | Live on GitHub Pages. The AdMob update goes live after merging. |
-| 5. Data safety and content rating | [Answers prepared](PLAY_CONSOLE.md). Console forms pending. |
-| 6. Signed release bundle | Run `tools/sign-release.sh`. The 0.12.0 bundle lacks the privacy link and sign-in prompt. Upload key backup pending. |
-| 7. Closed testing | [Group and track setup](CLOSED_TESTING.md) pending. |
+| 3. Store listing | Files in `docs/store/upload`. Console details unverified. |
+| 4. Privacy policy | Verified the live page includes AdMob. Local feedback wording pending publication. |
+| 5. Data safety and content rating | [Answers prepared](PLAY_CONSOLE.md). Console responses unverified. The Play APK declares AD_ID. |
+| 6. Signed release bundle | Play-signed version 10 verified on phone. Upload key backup unverified. |
+| 7. Closed testing | Owner confirmed [closed testing](CLOSED_TESTING.md). Tester counts unavailable. |
 | 8. Production AdMob | IDs configured and test ads on. Consent message and AdMob approval pending. |
-| 9. Tester feedback | Closed test pending. |
+| 9. Tester feedback | Feedback form and run report ready locally. Awaiting tester responses. |
 | 10. Production access | Pending testing and owner approval. |
+
+## 0.15.0 (11) · Local development only
+
+- Step 8. Rewarded ads load while idle in the foreground when consent allows. Failed loads retry after 30 seconds, two minutes and then five minutes. Ads expire after 55 minutes. Pausing stops game sounds and vibration. Google's sample reward passed on the emulator. UMP reported no configured form for this app ID. Verify consent messages and approval before live ads.
+- Step 9. Added optional [tester feedback](CLOSED_TESTING.md) and [offline run summaries](TELEMETRY.md). No automatic feedback submission. Keep rankings disabled pending tester feedback.
+- Settings and sign-in dialogs greet signed-in players by Play Games display name when available. Check the greeting on a Play-connected phone before rollout and publish the updated privacy wording.
+- [Verification](TESTING.md) passed locally. No upload or change to the Play installation.
+
+### Final local checkpoint
+
+- 44 unit tests, 13 Android tests on each of two devices and three offline report tests passed. Both lint checks report 0 errors and 11 warnings. All 40 challenge and boss configurations exercised. See [testing evidence](TESTING.md).
+- The Classic history upgrade preserves old attempts. The optional [offers report](TELEMETRY.md) separates eligibility, offers, choices, impressions, rewards, resumes, display failures and Play Again. No real tester data was available for tuning.
+- Local release checks passed. The next steps require hardware, five-player observations, tester feedback on rankings, consent configuration, review of updated disclosures and production approval. Do not infer production readiness from emulator results.
+
+### Results screen · 0.15.0
+
+The [Classic record](play/game-over.png) and [Daily result](play/daily-score.png) use a shared score panel. Verified with a scripted 270-point record on Nothing A001T in the separate debug app and on the emulator, including a compact display at increased font scale. The Classic example supplies a simulated ad offer for layout testing. No live ad was opened. The Play installation remains on 0.14.0.
+
+### Phase 8 · Round pacing and accessibility
+
+Added **Settings → Wait for next round** for Classic and Daily. It defaults to off. Holding a result preserves scoring and ignores stray taps until Next Round. Settings switches and the logging control now use the whole labeled row. Lives and result headings have screen reader descriptions. [Device verification](TESTING.md) passed on Nothing A001T and the emulator. No changes to the Play installation or ranking flag.
+
+### Home option B · 0.15.0
+
+[Home](play/home-b.png) now shows Best in a tappable trophy badge, Settings in the upper right and View Stats below the game modes. Both shortcuts open [the records panel](play/home-records.png), including Closest even when logging is disabled. The active logging indicator remains visible. The Play Store installation stays on 0.14.0.
+
+Passed 44 unit tests and 14 emulator tests. Both targeted phone checks passed in the debug app, covering the two Stats shortcuts and the Settings gear. Updated the emulator countdown script for the new Play button position and verified it starts round one.
+
+### My Records and permanent Next Round · 0.15.0
+
+This replaces the earlier Home and round pacing behavior. The Best trophy opens [My Records](play/my-records.png) with the existing Classic best, closest stop and up to ten completed Classic runs recorded from this update onward. View Stats remains a separate playtest tool. Next Round is required between scored rounds, with no setting. Game Over, final Daily results and practice keep their existing exits.
+
+The updated debug APK was installed and verified on Nothing A001T. Play 0.14.0 remains unchanged. See the latest [checks](TESTING.md).
+
+### Round result designs · 0.15.0
+
+Implemented the [nine outcome screens](play/outcomes.png) for Classic, Daily and practice. Each has a distinct palette, clock expression and one-shot reaction. Reduce motion and disabled Android animations show the final pose immediately. Exact hits use On Zero or On Target. Late taps within 20 ms use So Close and still cost a life. Scoring, thresholds and Next Round behavior are unchanged.
+
+Installed the updated debug APK on Nothing A001T and verified the installed SHA-256 against the local build. The Play copy remains on 0.14.0.
+
+### Pocket Arcade · 0.15.0
+
+Integrated the selected C preview as a local looping soundtrack with a separate Music switch. Fresh installs enable music. Upgrades initially follow the existing Sound preference, then Music and Sound effects are independent. Home and Game Over use the full menu mix. Rounds lower the music, the last two seconds lower it further, and Blackout including its boss variants is silent after the fade. Leaving the foreground, displaying a rewarded ad or losing audio focus pauses the player.
+
+The updated debug APK is installed on Nothing A001T and its SHA-256 matches the local file. The Play Store copy remains at 0.14.0. Physical listening and ad transition checks remain open.
+
+## Contact challenges · local 0.15.0
+
+Added Egg Drop, Fist Bump and Bubble Pop to scored runs and practice. The library now has 33 challenges and 99 stars. The original daily sequence stays fixed. [Phone previews](play/contact.png) show the demo paused 35 ms before impact. The debug APK matches the installed phone copy. Play Store 0.14.0 remains unchanged. Human playtesting of the timing windows is pending.
+
+## Jump scares · local 0.15.0
+
+Added an optional ghost and short cartoon yelp on randomly selected timer rounds. [Practice screenshot](play/ghost.png). Verified the debug APK on the phone by SHA-256. The Play release remains at 0.14.0.
+
+## Jump scare vibration · local 0.15.0
+
+A 55 ms pulse accompanies the ghost independently of sound. The Jump scares and Vibration switches both gate the pulse. Verified installation and completed vibration events on the phone. The Play Store app remains unchanged.
+
+## Random ghost placement · local 0.15.0
+
+The ghost uses six positions below the tap instructions and skips the last spot. Practice retries reroll the position and timing. Verified the installed debug APK against the local build and captured an [upper-right appearance](play/ghost.png) on the emulator. All 56 JVM tests and 17 emulator tests passed.
+
+## Random scare mix · local 0.15.0
+
+Added [six visual distractions](play/scares.png) and four short sound effects. Visual, sound and position change independently and skip the previous choice in a run or practice retry. The debug APK on the phone matches the local build. The Play Store copy remains on 0.14.0.
+
+## 26 December · local 0.15.0 (11)
+
+- Added ten Contact challenges. [All 13 Contact lessons](play/contact-all.png) use the scoring clock. The collection now has 43 challenges, 129 stars and 10 bosses. The daily pool stays frozen.
+- Added [eight distractions](play/interruptions.png) to the optional scare system. Their sound, vibration and motion respect player settings.
+- Added idle and streak reactions, music tempo tied to remaining lives, occasional Mystery introductions, quarter-speed close tap playback, and personal-best comparisons. Exact zero keeps its special celebration.
+- Added [Friend Duel](play/duel.png) with pass-and-play, shareable ghost links, a paste fallback and result cards. The local weekly board is under My Records. The Play Games weekly filter is implemented behind the existing leaderboard switch. No public leaderboard submission was enabled.
+- Local unranked Classic uses recent mastery to delay Hard, extend reminders and suppress scares on difficult rounds. Summary tips use the latest six outcomes per challenge. Updated the local privacy wording.
+- Debug installed and hash-verified on the phone. The Play Store build stays at 0.14.0. No console changes, publishing or external sharing.
+
+### 26 December 2026 · Player walkthrough fixes
+
+- [Retested five findings with screenshots](PLAYER-WALKTHROUGH.md). Leaving a duel asks for confirmation and preserves the completed ghost in memory. New Duel starts over. Each result distinguishes the round score from the running total.
+- Early taps give timing advice. The first Classic run now introduces Egg Drop in round five and Fakeout in round six. Best opens personal records. Settings holds the local history tools.
+- Passed 60 JVM tests, 20 emulator tests, three Python report tests and three targeted phone tests. Reused the stats icon in Settings and repeated the records and stats navigation test on emulator and phone. Debug and release lint each reported 0 errors and 11 warnings. Closed build checks passed.
+- Installed the final debug APK alongside Play 0.14.0 and verified the installed APK hash. No Play release changes.
+
+- Updated [Slow Replay](play/slow-replay.png) with a raised button, replay icon and quarter-speed badge. Verified visibility across result types, playback and return on emulator and phone. The ±100 ms window is unchanged.
+
+### 26 December 2026 · 0.16.0 (12) local build
+
+- Packaged the latest 0.15.0 development changes, including duel handoff recovery, beginner round order, clearer result cues and Slow Replay. No additional gameplay or scoring changes in the version bump.
+- Installed the debug update on the Nothing A001T. Its SHA-256 matches the local APK. The Play installation remains at 0.14.0.
+- Local APKs, unsigned bundle and checksums are in `build/playtest/0.16.0/`. See [release notes](RELEASE.md). Sample ads remain on and public rankings remain off.
+
+### 26 December 2026 · 0.16.0 phone feedback fixes
+
+- [Emulator retest](PHONE-0.16.0.md#emulator-retest-after-fixes--26-december-2026) covers All-time Best and completed scores, persistent last-round feedback in both summaries, close-tap replay and Google sign-in cancellation. The retry message avoids assigning a cause to an unfinished sign-in.
+- 60 unit tests and 20 emulator tests passed. Debug and release lint each returned 0 errors and 11 warnings. Refreshed local build artifacts and checksums. The phone and Play distribution were unchanged during this pass.
+
+- [Phone retest](PHONE-0.16.0.md#physical-phone-retest-after-fixes--26-december-2026) passed for all three fixes with seven additional Android tests. Updated the debug installation and preserved the existing Daily score.
+
+- [Replay dialog](play/replay-dialog-actions.png) now has separate high-contrast Replay and Done buttons with icons. Both emulator UI tests passed, including replay restart, dismissal and Android Back. Installed and hash-verified on the phone. The phone was locked during verification.
+
+### 27 December 2026 · 0.17.0 (13)
+
+- Added [Arcade Modes](ARCADE.md) to Home with Pass the Bomb for 2–6 players, Haunted Clock and The Watcher. They run locally and leave Classic progress and Daily records separate.
+- Added optional timing reports on Classic, Daily, practice, Friend Duel and Arcade results. Each local player gets their own bomb report if they took a turn. Daily checkpoints retain timing totals and load older saves.
+- Kept the standard sample ads and disabled public rankings. No Play upload or production settings changes.
+
+- [0.17.0 test results](TESTING.md) include 65 JVM and 21 emulator tests. Installed and hash-verified debug 0.17.0 on the Nothing A001T after reconnection. Three targeted device tests passed.
+- Friend Duel now shares HTTPS invitations. The [invitation page](duel.html) is live on GitHub Pages. The sending change is installed in the local debug build only.
+- Moved Friend Duel to the first slot in [Arcade Modes](ARCADE.md#friend-duel), with matching Back navigation and updated invitation instructions.

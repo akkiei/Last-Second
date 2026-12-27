@@ -22,12 +22,13 @@ h1 { line-height: 1.2; } h2 { margin-top: 2rem; } a { color: #2450f5; }
 </ul>
 
 <h2>Data stored on your device</h2>
-<p>The game saves your settings, best score, closest stop, challenge progress, Daily Challenge progress and counts used to decide when to show the sign-in prompt. Android may include these in your device backups or transfers, depending on your device settings.</p>
-<p>Play history is optional and is off by default in the Google Play version. If you turn it on under Stats, the game records Classic attempts, including date, timing, score and a random run identifier. It keeps the latest 10,000 entries on your device and excludes them from Android backup.</p>
+<p>The game saves your settings, best score, closest stop, up to ten completed Classic scores with round counts, Perfect counts and use of an extra life, challenge progress, Daily Challenge progress and counts used to decide when to show the sign-in prompt. Android may include these in your device backups or transfers, depending on your device settings.</p>
+<p>From 0.17.0 the game calculates timing reports on your device. Daily Challenge saves timing totals with your current daily progress. Arcade player numbers and results stay in the current session.</p>
+<p>Play history is optional and is off by default in the Google Play version. If you turn it on under Settings → Local round history (Playtest stats in test builds), the game records Classic attempts, including date, timing, score and a random run identifier. From 0.15.0 it also records retries and interactions with the optional extra-life ad, such as seeing the offer, watching the ad and receiving the reward. It keeps the latest 10,000 entries on your device and excludes them from Android backup.</p>
 
 <h2>Google Play Games</h2>
 <p>The game includes Google Play Games Services. It checks whether you are signed in when the game starts. Google may collect analytics and diagnostic data to improve the service.</p>
-<p>If you sign in or create a profile, Google handles your account and gamer profile. The game receives only whether you are signed in. It does not see your Google password, and it does not send your scores or progress to Google Play Games.</p>
+<p>If you sign in or create a profile, Google handles your account and gamer profile. The game checks whether you are signed in. From 0.15.0, it also reads your Play Games display name to greet you in the profile panel. Last Second keeps the name in memory only and leaves it out of play history, feedback and shared scores. It does not see your Google password, and it does not send your scores or progress to Google Play Games.</p>
 <p>Data sent to Google Play Games is encrypted in transit. Google handles it under the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
 
 <h2>Ads</h2>
@@ -43,10 +44,12 @@ h1 { line-height: 1.2; } h2 { margin-top: 2rem; } a { color: #2450f5; }
 <p>Where required, the game asks for your ad consent when it starts, and Settings shows Ad privacy options so you can change your choice. You can also delete or reset your advertising ID in Android settings.</p>
 
 <h2>Sharing you choose</h2>
+<p>The game saves the six most recent outcome categories per challenge and a weekly top ten on this device. Friend Duel links contain the round seed and five tap times. Anyone with the link can replay the challenge. Your account name and profile are excluded. Sharing opens the Android chooser.</p>
+<p>From 0.15.0, Playtest feedback lets you review and share the game version and the answers you select through Android. It includes no account details, device ID or play history. The receiving app handles the text under its own terms.</p>
 <p>You can share a score card or export play history. The game sends that file only to the app or location you pick, which handles it under its own terms. A score card shows the game mode, date, score, rounds, closest stop and Perfect count.</p>
 
 <h2>Keeping and deleting data</h2>
-<p>Data stays on your device until you clear it. Use Clear tester under Stats to delete play history. Clear the app's storage in Android settings, or uninstall the game, to delete all local data. Device backups and files you shared or exported may remain.</p>
+<p>Data stays on your device until you clear it. Use Clear tester under Settings → Local round history (Playtest stats in test builds) to delete play history. Clear the app's storage in Android settings, or uninstall the game, to delete all local data. Device backups and files you shared or exported may remain.</p>
 <p>Clearing or uninstalling the game does not delete your Google Play Games profile. You can delete it, and the data Google holds, through your Play Games profile or your <a href="https://myaccount.google.com/">Google Account</a>.</p>
 
 <h2>Contact</h2>

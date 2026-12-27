@@ -2,9 +2,13 @@
 
 ## ADS-01 · Optional AdMob continue
 
+0.15.0 local check. A sample reward and the one-reward limit passed on the emulator. UMP reported no forms for the app ID. Configure the applicable messages under AdMob Privacy & messaging and verify eligibility, refusal and privacy options before live ads.
+
 **Priority P1 · Test integration available in 0.11.0.** **From 0.14.0, `adsEnabled=true` adds the same optional offer to debug, playtest and release, using Google's sample ad.** The separate adsTest APK uses the [Google sample app ID](https://developers.google.com/admob/android/quick-start) and rewarded test unit. UMP runs at launch. The offer requires consent eligibility, an available ad and a classic loss after round five. With `adsEnabled=false`, debug, playtest and release exclude the ad and consent SDKs. Measure ad-free replay and retention before any production trial.
 
 On the API 37 emulator a sample reward after round six restored one life in round seven. Losing it ended the run without another offer. JVM tests cover reversed and duplicate callbacks, failure and no reward. Production IDs are configured. Consent message configuration, failure testing and rollout remain open. Set `adMobTestAds=false` in `gradle.properties` for the production release.
+
+Local checks cover failure, missing offers, duplicate callbacks, dismissal without reward, sample reward, one continue, replay and database upgrade. The [optional offers report](TELEMETRY.md) includes observed offers, impressions, rewards, display failures, resumed runs and immediate replays. No production campaign or revenue measurement has run.
 
 ### Player experience
 
@@ -17,7 +21,7 @@ Google’s [rewarded ad guidance](https://admob.google.com/home/resources/best-p
 ### Implementation and acceptance checks
 
 - [ ] Confirm target audience and applicable age settings. Configure [Google UMP](https://developers.google.com/admob/android/privacy), refresh consent information on launch, offer privacy options when required and gate requests on eligibility. Review SDK data collection, the privacy policy, Play Data safety and the Contains ads declaration before rollout.
-- [ ] Use [AdMob rewarded ads for Android](https://developers.google.com/admob/android/rewarded) and test ad units in development and playtests. Preload outside active timing. Hide unavailable offers and preserve offline play. Never delay retry waiting for an ad.
+- [x] Use [AdMob rewarded ads for Android](https://developers.google.com/admob/android/rewarded) and test ad units in development and playtests. Preload outside active timing. Hide unavailable offers and preserve offline play. Never delay retry waiting for an ad.
 - [ ] Grant the life only from the earned-reward callback, once per run. Handle dismissal and reward callbacks in either order. Test duplicate taps, recreation, backgrounding, skipped ads, no fill, offline mode and display failure. No stale callback may alter a different run.
 - [ ] Pause game audio and haptics while the ad is open. Verify Ready starts only after the ad closes and the player returns.
 - [ ] Use a staged rollout with an ad-free comparison group. Track offers, opt-ins, impressions, rewards, resumed runs, failures, immediate retries, return rate and revenue per active player. Tag post-continue attempts so they can be excluded from difficulty analysis. Keep local logging controls intact and exclude advertising identifiers from playtest exports.
@@ -29,7 +33,7 @@ Google’s [rewarded ad guidance](https://admob.google.com/home/resources/best-p
 
 ## LEAD-01 · Decide the leaderboard for production
 
-**Priority P1 · Off in 0.13.0.** `leaderboardEnabled=false` in [gradle.properties](../gradle.properties) hides the World Leaderboard button and stops score submission. Google Play Games sign-in and the guest prompt stay on. The leaderboard code remains and can be restored with the flag.
+**Priority P1 · Off through 0.17.0.** The local feedback form asks about ranking preferences. `leaderboardEnabled=false` in [gradle.properties](../gradle.properties) hides the World Leaderboard button and stops score submission. Google Play Games sign-in and the guest prompt stay on. The leaderboard code remains and can be restored with the flag.
 
 It was turned off for closed testing while choosing between Google's leaderboard and an app-owned one. Rankings also need Google sign-in, which adds review access and Data safety work. Score submission was not verified on a device.
 

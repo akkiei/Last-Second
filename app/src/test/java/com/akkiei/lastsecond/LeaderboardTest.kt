@@ -10,7 +10,7 @@ class LeaderboardTest {
     private val board = object : ClassicBoard {
         override fun player(reply: (String?) -> Unit) = reply(player)
         override fun submit(points: Long) { sent += points }
-        override suspend fun open() = true
+        override suspend fun open(weekly: Boolean) = true
     }
     private val completed = Play(Round(6, Trick.PLAIN, TimeCurve(5000)), Phase.GAME_OVER,
         Run(score = 230, lives = 0), null, 1, 1, 14000, false)

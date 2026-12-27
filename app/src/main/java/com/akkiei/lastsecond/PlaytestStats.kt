@@ -40,11 +40,8 @@ fun PlaytestStats(model: PlayModel, settings: Settings, close: () -> Unit) {
         LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Log rounds on this phone", Modifier.weight(1f), fontFamily = barlow, fontSize = 19.sp)
-                    Switch(settings.logging, onCheckedChange = { model.logging(it) })
-                }
-                Text("Keeps the latest 10,000 rounds across testers. No automatic uploads. Choose a tester before playing. Scores remain shared.", fontSize = 14.sp)
+                Toggle("Log rounds on this phone", settings.logging, model::logging)
+                Text("Keeps the latest 10,000 rounds, including retries and extra-life ad interactions, across testers. No automatic uploads. Choose a tester before playing. Scores remain shared.", fontSize = 14.sp)
             }
             item {
                 Text("TESTER", fontFamily = barlow)

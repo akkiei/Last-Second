@@ -1,5 +1,11 @@
 # Last Second closed testing with Google Groups
 
+## Collect feedback
+
+On 0.14.0, use the group's feedback channel. Ask which challenge felt unclear or repetitive, whether players want rankings with Google sign-in and how they felt about the optional extra life.
+
+From 0.15.0 (currently local), open **Settings → Playtest feedback**, select any answers, review and choose a destination in Android. Players can edit or cancel. Collect [Stats exports](TELEMETRY.md) separately only from willing testers.
+
 ## Create the group
 
 At [Google Groups](https://groups.google.com/), choose **Create group**. Suggested settings follow the [Google Groups setup guide](https://support.google.com/groups/answer/2464926?hl=en).
