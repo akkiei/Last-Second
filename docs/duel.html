@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Friend Duel · Last Second</title>
+<meta name="description" content="Five rounds. One ghost to beat. Open your friend's challenge in Last Second on Android.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#2be3a2;color:#17131f;font:17px/1.45 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center;padding:24px 18px}
+main{width:min(100%,390px);text-align:center}
+b{font-size:14px;letter-spacing:2px}
+h1{font-size:clamp(30px,10vw,46px);letter-spacing:-2px;line-height:1.05;transform:rotate(-4deg);margin:14px 0 26px;font-weight:1000}
+svg{display:block;margin:4px auto 16px}
+a,button{display:block;margin:12px 0;border:2px solid #17131f;background:white;color:inherit;border-radius:36px;text-decoration:none;padding:14px;width:100%;font:800 17px system-ui;cursor:pointer}
+a{background:#17131f;color:white}
+a:focus-visible,button:focus-visible{outline:4px solid white;outline-offset:3px}
+small{display:block;font-size:15px}
+input{width:100%;padding:10px;font:16px monospace;border:2px solid;border-radius:12px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<b>LAST SECOND</b>
+<h1>FRIEND DUEL</h1>
+<svg viewBox="0 0 140 132" width="128" aria-hidden="true" stroke="#17131f" stroke-width="6" stroke-linecap="round">
+<path d="M70 21V8M58 7h24M102 31l9-10M106 16l11 11M40 110l-9 12m69-12 9 12"/>
+<circle cx="70" cy="69" r="51" fill="white"/>
+<path d="M70 24A45 45 0 0 1 110 49L70 69Z" fill="#ff5749" stroke="none"/>
+<path d="M70 69l26-31M49 57v9m42-9v9M55 84q15 19 30 0" fill="none"/>
+</svg>
+<p id="status" role="status">This invitation is missing its challenge. Ask your friend to share the entire link again.</p>
+<section hidden id="invite">
+<a id="open">Open in Last Second</a>
+<button id="copy" type="button">Copy challenge code</button>
+<input readonly hidden aria-label="Challenge code" id="code">
+<small>Using a browser that won’t open the game? Copy the code, then paste it in <strong>Challenges → Friend Duel</strong> and tap <strong>Race the Ghost</strong>.</small>
+<p><small>Requires an Android build with Friend Duel.</small></p>
+</section>
+<noscript>Enable JavaScript or paste the complete invitation into Friend Duel in the game.</noscript>
+</main>
+<script>
+const el = id => document.getElementById(id);
+function loadInvite() {
+  const parts = location.hash.slice(1).split('/');
+  el('invite').hidden = true;
+  el('code').hidden = true;
+  el('open').removeAttribute('href');
+  el('copy').textContent = 'Copy challenge code';
+  if (parts.length !== 7 || parts[0] !== 'v1' || !/^\d{1,9}$/.test(parts[1]) ||
+      !parts.slice(2).every(t => /^(x|\d{1,4})$/.test(t))) {
+    el('status').textContent = 'This invitation is incomplete. Ask your friend to share the entire link again.';
+    return;
+  }
+  const code = parts[1] + '/' + parts.slice(2).map(t => t === 'x' ? '-1' : t).join(',');
+  el('code').value = code;
+  el('open').href = 'lastsecond://duel/v1/' + code;
+  el('status').textContent = 'Five rounds. Can you beat your friend’s ghost?';
+  el('invite').hidden = false;
+}
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('code').value);
+    el('copy').textContent = 'Code copied ✓';
+  } catch {
+    el('code').hidden = false;
+    el('code').select();
+    el('copy').textContent = 'Select and copy the code below';
+  }
+};
+window.addEventListener('hashchange', loadInvite);
+loadInvite();
+</script>
+</body>
+</html>
